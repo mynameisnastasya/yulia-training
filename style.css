@@ -34,7 +34,7 @@ img,svg{display:block}
 #toggle{display:none}
 .hero{position:relative;isolation:isolate;background:#0b0b0b;overflow:hidden}
 .frames{position:absolute;inset:0;z-index:-1;touch-action:pan-y pinch-zoom}
-.scene{position:absolute;top:0;right:0;width:max(57%,73svh);max-width:68%;height:100%;object-fit:cover;object-position:50% 32%;opacity:0;mask-image:linear-gradient(90deg,transparent,#000 38%);transform:scale(1.055);transform-origin:53% 35%;transition:opacity .55s,transform .95s cubic-bezier(.25,.6,.32,1)}
+.scene{position:absolute;top:0;right:0;width:max(57%,73svh);max-width:68%;height:100%;object-fit:cover;object-position:50% 12%;opacity:0;mask-image:linear-gradient(90deg,transparent,#000 38%);transform:scale(1.055);transform-origin:53% 35%;transition:opacity .55s,transform .95s cubic-bezier(.25,.6,.32,1)}
 .scene:not(:first-child){object-position:54% 63%}
 .scene.visible{opacity:1;transform:scale(1)}
 .frames:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#070604ad,transparent 23%,transparent 70%,#0a0908b8),linear-gradient(90deg,#0b0b0b 5%,transparent 69%)}
@@ -64,7 +64,7 @@ h1 span:last-child,h2 em{color:var(--hot);font-style:normal}
 @keyframes mouse{0%,80%,100%{opacity:0;translate:0 -1px}25%,46%{opacity:1;translate:0 0}72%{opacity:0;translate:0 9px}}
 .gallery{gap:12px}
 .gallery button{width:clamp(62px,5.1vw,95px);aspect-ratio:1.13;border-radius:11px;overflow:hidden;box-shadow:0 3px 16px #0003;transition:opacity .25s,transform .3s;background:#14110f}
-.gallery img{width:100%;height:100%;object-fit:cover;object-position:50% 36%;opacity:.74;transition:opacity .3s}
+.gallery img{width:100%;height:100%;object-fit:cover;object-position:50% 24%;opacity:.74;transition:opacity .3s}
 .gallery button:not(:first-child) img{object-position:50% 67%}
 .gallery button:hover img,.gallery [aria-pressed=true] img{opacity:1}
 .gallery button:hover{transform:translateY(-3px)}
@@ -209,7 +209,7 @@ textarea{width:100%;margin:8px 0 10px;display:block;font-size:1rem;border-radius
  .stage{min-height:max(720px,100svh);padding:0 0 max(4.8svh,30px);justify-content:flex-end}
  .hero{background:#0c0b0b}
  .frames{height:70%;bottom:auto}
- .scene{width:100%;max-width:none;object-position:50% 31%;mask-image:none}
+ .scene{width:100%;max-width:none;object-position:50% 18%;mask-image:none}
  .scene:not(:first-child){object-position:52% 68%}
  .frames:after{background:linear-gradient(180deg,#0b0b0b99,transparent 23%,transparent 54%,#0c0b0b77 70%,#0c0b0b 99.9%),linear-gradient(50deg,#0c0b0b9c,transparent 51%)}
  .tag{font-size:clamp(.8rem,3.2vw,.98rem);letter-spacing:.062em}
@@ -291,7 +291,7 @@ textarea{width:100%;margin:8px 0 10px;display:block;font-size:1rem;border-radius
  :root{--head:64px}
  .stage{min-height:525px;padding:92px 0 98px}
  .stage{padding:77px 0 94px}
- .scene{width:51%;object-position:50% 26%}
+ .scene{width:51%;object-position:50% 9%}
  h1{font-size:min(10.5vw,19svh,90px)}
  .subtitle{font-size:1rem;max-width:46vw}
  .actions{margin-top:1.25rem;flex-direction:row;align-items:center;gap:1.2em}
@@ -364,7 +364,7 @@ textarea{width:100%;margin:8px 0 10px;display:block;font-size:1rem;border-radius
  .scene{object-position:50% 17%}
 }
 @media(min-width:701px) and (min-aspect-ratio:2/1){
- .scene{object-position:50% 27%}
+ .scene{object-position:50% 9%}
  .scene:not(:first-child){object-position:50% 64%}
 }
 @media(max-width:365px){
@@ -382,7 +382,7 @@ textarea{width:100%;margin:8px 0 10px;display:block;font-size:1rem;border-radius
  .lead{padding-top:0}
  .frames{height:100%}
  .frames:after{background:linear-gradient(180deg,#090807a9,transparent 30%),linear-gradient(90deg,#0c0b0b 15%,transparent 77%)}
- .scene{width:53%;object-position:50% 24%;mask-image:linear-gradient(90deg,transparent,black 26%)}
+ .scene{width:53%;object-position:50% 9%;mask-image:linear-gradient(90deg,transparent,black 26%)}
  .bottom{bottom:19px;top:auto}
  .gallery{flex-direction:row}
  h1{font-size:10.9vw}
