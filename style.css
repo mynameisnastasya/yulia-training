@@ -121,7 +121,9 @@ h2{font-size:clamp(3.5rem,6.6vw,8.25rem);line-height:1.04;transform:skew(-9deg);
 .questions summary i:after,.close:after{transform:rotate(90deg)}
 .questions details[open] i,.close{transform:rotate(45deg);color:var(--hot)}
 .questions p{padding:0 2em 1.7em 0;color:#d0cfca;max-width:46em;line-height:1.58}
-.questions a,.reserve a{text-decoration:underline;text-underline-offset:.2em}
+.questions a,.reserve a,.clubinfo small a{text-decoration:underline;text-underline-offset:.2em}
+.clubinfo small a{color:var(--snow)}
+.clubinfo small a:hover{color:var(--hot)}
 .last{background:linear-gradient(90deg,#090808b3,transparent 80%),url("assets/weights.webp") center 55% /cover;padding-block:calc(var(--pad) * 1.18)}
 .last h2{font-size:clamp(4rem,8vw,10rem)}
 .last p{max-width:25em;margin:1.2em 0 1.7em}
@@ -149,6 +151,14 @@ dialog[open] .sheet{animation:enter .28s both}
 .result{font-size:1rem}
 .amount{font-size:1.5rem;font-weight:650;color:var(--hot)}
 .advice{color:#e7e4e2;line-height:1.38;margin-block:.45em 1.25em}
+.handoff .btn{width:100%;min-height:54px;padding:.96em .5em;font-size:1rem;gap:.5em}
+.handoff p{font-size:.94rem;color:#cfcbc7;line-height:1.4;margin:1em 0 1.2em;text-wrap:balance}
+.direct summary{border-top:1px solid #ffffff30;list-style:none;cursor:pointer;display:flex;gap:.65em;align-items:center;font-weight:580;min-height:54px;padding:1em 0}
+.direct summary::-webkit-details-marker{display:none}
+.direct summary i{width:.55em;height:.55em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 .35em .2em auto;flex:none}
+.direct[open] summary i{transform:rotate(225deg);margin-block:.2em 0}
+.direct summary:hover,.direct[open] summary{color:var(--hot)}
+.handoff[hidden]+.direct summary{display:none}
 .result label{font-size:1rem;font-weight:630}
 textarea{width:100%;margin:8px 0 10px;display:block;font-size:1rem;border-radius:12px;padding:12px 14px;background:#101010;color:#eee;border:1px solid #fff3;resize:vertical;min-height:6em;line-height:1.37}
 .send{gap:8px}
@@ -273,6 +283,9 @@ textarea{width:100%;margin:8px 0 10px;display:block;font-size:1rem;border-radius
 }
 @media(max-width:369px){
  :root{--head:62px}
+ .sheet .back{margin-top:0}
+ .sheet h2{margin-block:.18em .38em}
+ .handoff p{margin-block:.8em}
  .contact{font-size:.83rem;min-height:38px;padding:.65em .92em}
  .contact svg{display:none}
  .logo{font-size:1.18rem}

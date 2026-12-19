@@ -42,7 +42,7 @@
       <nav id="menu" aria-label="Разделы">
         <a href="#club">Закрытый канал</a><a href="#plans">Цены</a><a href="#coach">Обо мне</a><a href="#guides">Разборы</a><a href="#faq">Вопросы</a>
       </nav>
-      <a class="contact" href="https://ig.me/m/pshlnht" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ig"/></svg>Написать Юле</a>
+      <a class="contact" href="https://t.me/YuliaPeachBot?start=site" target="_blank" rel="noopener noreferrer" aria-label="Открыть бота Юли в Telegram"><svg class="icon" aria-hidden="true"><use href="#tg"/></svg>Открыть бота</a>
       <button type="button" id="toggle" aria-label="Открыть меню" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
     </div>
   </header>
@@ -61,7 +61,7 @@
           </svg></span></h1>
           <p class="subtitle">Готовые тренировки в&nbsp;Telegram за&nbsp;990&nbsp;₽ в&nbsp;месяц или&nbsp;личные занятия со&nbsp;мной.</p>
           <div class="actions">
-            <a class="btn primary" href="#club" data-club><svg class="icon" aria-hidden="true"><use href="#tg"/></svg>Хочу в канал</a>
+            <a class="btn primary" href="https://t.me/YuliaPeachBot?start=club" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#tg"/></svg>Хочу в канал</a>
             <a class="under" href="#plans" data-quiz>Подобрать формат</a>
           </div>
         </div>
@@ -84,8 +84,8 @@
           <p>Открываешь Telegram, выбираешь тренировку и занимаешься, когда удобно. Основной акцент — на ягодицах.</p>
           <p>Этот формат для тех, кто любит тренироваться самостоятельно. Для личного плана и разбора твоей техники есть отдельные форматы.</p>
           <div class="clubcost"><strong>990 ₽</strong> / месяц</div>
-          <a class="btn primary" data-club href="https://ig.me/m/pshlnht" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#tg"/></svg>Получить доступ</a>
-          <small>Заявка в Instagram. Приглашение в канал пришлю лично после оплаты.</small>
+          <a class="btn primary" href="https://t.me/YuliaPeachBot?start=club" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#tg"/></svg>Хочу в закрытый канал</a>
+          <small>Бот подготовит заявку. Можно сразу <a data-club href="https://ig.me/m/pshlnht" target="_blank" rel="noopener noreferrer">написать мне в&nbsp;Instagram</a>. После оплаты я пришлю приглашение в&nbsp;канал.</small>
         </div>
         <div class="clubshot">
           <img src="assets/studio-1.webp" width="1024" height="1280" loading="lazy" alt="Юля на коврике после тренировки">
@@ -168,7 +168,7 @@
           <details><summary>Что понадобится для тренировки дома?<i aria-hidden="true"></i></summary><p>Для начала подготовь свободное место и телефон, который можно поставить так, чтобы тебя было видно в полный рост. Если есть коврик, резинки или гантели, напиши мне об этом. Специально покупать инвентарь заранее не нужно.</p></details>
           <details><summary>Чем ведение отличается от личного плана?<i aria-hidden="true"></i></summary><p>Личный план рассчитан на четыре недели самостоятельных занятий. С ведением ты ещё можешь присылать видео подходов и задавать вопросы в чате. Раз в неделю мы смотрим, как идут занятия, и при необходимости меняем нагрузку.</p></details>
           <details><summary>Можно посмотреть пример тренировочной недели?<i aria-hidden="true"></i></summary><p>Да, в Telegram я выложила <a href="https://t.me/pshlnht/22" target="_blank" rel="noopener noreferrer">пример с тремя тренировочными днями</a>. Это один из вариантов. Твой график будет зависеть от цели и свободного времени.</p></details>
-          <details><summary>Как записаться и оплатить?<i aria-hidden="true"></i></summary><p>Выбери формат и отправь готовую заявку в Instagram <a href="https://www.instagram.com/pshlnht/" target="_blank" rel="noopener noreferrer">@pshlnht</a>. Я подтвержу стоимость и свободные даты, а затем обсудим оплату. Если выберешь канал, пришлю личное приглашение в Telegram.</p></details>
+          <details><summary>Как записаться и оплатить?<i aria-hidden="true"></i></summary><p>Выбери формат на сайте или <a href="https://t.me/YuliaPeachBot?start=site" target="_blank" rel="noopener noreferrer">в Telegram-боте</a>. Скопируй готовую заявку и отправь мне в Instagram <a href="https://ig.me/m/pshlnht" target="_blank" rel="noopener noreferrer">@pshlnht</a>. В переписке согласуем дату старта и оплату. Если выберешь закрытый канал, после оплаты я пришлю приглашение.</p></details>
         </div>
       </div>
     </section>
@@ -197,14 +197,21 @@
       <div class="result" hidden>
         <p class="amount"></p>
         <p class="advice"></p>
-        <label for="message">Твоё сообщение Юле</label>
-        <textarea id="message" rows="5"></textarea>
-        <div class="send">
-          <button type="button" class="btn copy"><svg class="icon" aria-hidden="true"><use href="#duplicate"/></svg>Скопировать текст</button>
-          <a class="btn primary" href="https://ig.me/m/pshlnht" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ig"/></svg>Открыть чат</a>
+        <div class="handoff">
+          <a class="btn primary" href="https://t.me/YuliaPeachBot?start=site" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#tg"/></svg>Продолжить в Telegram</a>
+          <p>Нажми «Начать» в боте. Он добавит твои ответы в заявку.</p>
         </div>
-        <p class="helper" role="status" aria-live="polite"></p>
-        <p class="reserve">Если чат не открылся, напиши через профиль <a href="https://www.instagram.com/pshlnht/" target="_blank" rel="noopener noreferrer">@pshlnht</a>.</p>
+        <details class="direct">
+          <summary><svg class="icon" aria-hidden="true"><use href="#ig"/></svg>Написать в Instagram<i aria-hidden="true"></i></summary>
+          <label for="message">Твоё сообщение Юле</label>
+          <textarea id="message" rows="5"></textarea>
+          <div class="send">
+            <button type="button" class="btn copy"><svg class="icon" aria-hidden="true"><use href="#duplicate"/></svg>Скопировать текст</button>
+            <a class="btn primary" href="https://ig.me/m/pshlnht" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#ig"/></svg>Открыть чат</a>
+          </div>
+          <p class="helper" role="status" aria-live="polite"></p>
+          <p class="reserve">Если чат не открылся, напиши через профиль <a href="https://www.instagram.com/pshlnht/" target="_blank" rel="noopener noreferrer">@pshlnht</a>.</p>
+        </details>
       </div>
       <button type="button" class="back under">Назад</button>
     </div>

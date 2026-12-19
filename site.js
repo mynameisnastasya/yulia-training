@@ -83,9 +83,16 @@
       ['По плану с проверкой моих видео','coach']]}
   ];
   const result=one('.result'),caption=one('#caption'),title=one('#question'),options=one('.options'),
-        back=one('.back'),message=one('#message'),status=one('.helper'),copy=one('.copy');
+        back=one('.back'),message=one('#message'),status=one('.helper'),copy=one('.copy'),
+        handoff=one('.handoff'),bot=one('.handoff a'),direct=one('.direct');
   const instructions='Скопируй текст и отправь его Юле в Instagram.';
   let answers=[],fixed='',step=0;
+  function sizeDraft(){
+    if(!direct.open||result.hidden)return;
+    message.style.height='auto';
+    message.style.height=Math.min(message.scrollHeight+3,228)+'px';
+  }
+  direct.ontoggle=sizeDraft;
   function focusTitle(){
     title.focus({preventScroll:true});modal.scrollTop=0;
   }
@@ -97,7 +104,12 @@
     if(done){
       const id=fixed||questions[2].answers[answers[2]][1];
       const plan=plans[id];
-      caption.textContent=fixed==='club'?'Доступ в Telegram':fixed?'Заявка на тренировку':'Твой формат';
+      handoff.hidden=fixed==='club';
+      direct.open=handoff.hidden;
+      // Pass just the format, venue and goal codes. Never append the editable draft.
+      const start=step ? [id,answers[0],answers[1]].join('_') : id;
+      bot.href='https://t.me/YuliaPeachBot?start='+start;
+      caption.textContent=fixed==='club'?'Заявка в Instagram':fixed?'Заявка на тренировку':'Твой формат';
       title.textContent=plan.title;
       one('.amount').textContent=plan.cost+' / '+plan.time;
       one('.advice').textContent={
@@ -111,8 +123,7 @@
       message.value=id==='club'
         ? 'Юля, привет! Хочу в закрытый Telegram-канал с тренировками на месяц за '+plan.cost+'. '+(details?details+' ':'')+'Как оплатить и получить доступ?'
         : 'Юля, привет! Хочу '+request+' ('+plan.time+', '+plan.cost+'). '+details+' Когда можно начать и как оплатить?';
-      message.style.height='auto';
-      message.style.height=Math.min(message.scrollHeight+3,228)+'px';
+      sizeDraft();
       status.textContent=instructions;
       enableCopy();
     }else{
@@ -145,7 +156,7 @@
     const r=modal.getBoundingClientRect();
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
   };
-  modal.onclose=()=>{message.value='';answers=[]};
+  modal.onclose=()=>{if(!modal.open){message.value='';answers=[];bot.removeAttribute('href')}};
   function enableCopy(){
     copy.disabled=!message.value.trim();
     copy.lastChild.textContent='Скопировать текст';
