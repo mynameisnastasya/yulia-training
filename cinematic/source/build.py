@@ -29,7 +29,8 @@ for n,k in(('head/head-oval',.55),('head/head-round',.10),('head/head-fat-incr',
  *[(f'cheek/{s}-cheek-{t}',k) for s in 'lr' for t,k in(('volume-incr',.22),('bones-decr',.15))]):
     tgt(n,k)
 U='expression/units/caucasian/'
-tgt(U+'mouth-corner-puller',.20);tgt(U+'mouth-elevation',.05)
+tgt(U+'mouth-corner-puller',.44);tgt(U+'mouth-elevation',.05);tgt(U+'mouth-retraction',.10)   # мягкая улыбка
+for s_ in('left','right'):tgt(U+f'eyebrows-{s_}-inner-up',.16);tgt(U+f'eyebrows-{s_}-extern-up',.10);tgt(U+f'eye-{s_}-slit',.10)
 _v=V.copy();V[:]=0
 for t in('eye-left-closure','eye-right-closure'):tgt(U+t,1.0)
 BL=V.copy();V[:]=_v

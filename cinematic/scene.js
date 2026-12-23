@@ -4,16 +4,26 @@
 const THREE = await import(window.THREE_URL || './vendor/three.module.min.js');
 const COLORS = { skin: 0xe0ae93, cloth: 0x3f251c, trim: 0xf2e6d6, hair: 0x4a2a1a, brow: 0x1c0f0a, lips: 0xb4493f, iris: [0x3a1c0c, 0x140904] };
 
-// at: доля скролла, y/z: куда смотрит камера, h/w: сколько фигуры в кадре, yaw: поворот
+// at: доля скролла, y/z: куда смотрит камера, h/w: сколько фигуры в кадре, yaw: поворот, fov: угол объектива
 const KEYS = [
   // pt, pb: какая часть фигуры видна на телефоне (верх и низ); tp, bp: доли экрана под текстом сверху и снизу
-  { at: 0.00, y: 6.62, z: 0.60, h: 3.70, w: 2.30, yaw: -18, pitch: 0,  ox: .19, oy: -.02, pt: 8.45, pb: 5.30, tp: .23, bp: .20 }, // лицо
-  { at: 0.14, y: 6.72, z: 0.80, h: 2.75, w: 1.95, yaw: 8,   pitch: 0,  ox: .19, oy: -.02, pt: 8.35, pb: 5.60, tp: .22, bp: .22 }, // ближе
-  { at: 0.34, y: 4.30, z: 0.00, h: 9.00, w: 4.60, yaw: 90,  pitch: -2, ox: 0,   oy: .17,  pt: 8.35, pb: -1.5, tp: .12, bp: .17 }, // бок
-  { at: 0.55, y: 3.60, z: 0.00, h: 10.2, w: 4.90, yaw: 142, pitch: -4, ox: .19, oy: .19,  pt: 8.35, pb: -1.9, tp: .12, bp: .17 }, // облёт
-  { at: 0.78, y: 3.10, z: 0.00, h: 10.6, w: 5.20, yaw: 180, pitch: -4, ox: .21, oy: .23,  pt: 8.35, pb: -1.9, tp: .12, bp: .20 }, // спина
-  { at: 1.00, y: 1.90, z: 0.00, h: 7.40, w: 3.90, yaw: 236, pitch: -2, ox: .19, oy: .10,  pt: 6.30, pb: -1.7, tp: .11, bp: .31 }, // приближение
+  { at: 0.00, y: 0.80, z: 0.00, h: 19.6, w: 8.00, yaw: -20, pitch: 2,  ox: .19, oy: 0,    pt: 8.60, pb: -5.0, tp: .285, bp: .21, fov: 38 }, // зал, Юля в полный рост
+  { at: 0.05, y: 1.50, z: 0.00, h: 17.6, w: 7.40, yaw: -16, pitch: 2,  ox: .19, oy: 0,    pt: 8.60, pb: -4.4, tp: .275, bp: .22, fov: 37 }, // камера трогается
+  { at: 0.17, y: 6.25, z: 0.45, h: 5.20, w: 3.30, yaw: -10, pitch: 0,  ox: .19, oy: -.02, pt: 8.45, pb: 4.10, tp: .13, bp: .29, fov: 24 }, // подлетели к лицу
+  { at: 0.36, y: 4.55, z: 0.00, h: 10.2, w: 4.80, yaw: 90,  pitch: 0,  ox: 0,   oy: .15,  pt: 8.45, pb: -1.6, tp: .12, bp: .17, fov: 30 }, // бок
+  { at: 0.57, y: 4.10, z: 0.00, h: 11.0, w: 5.00, yaw: 142, pitch: 0,  ox: .19, oy: .17,  pt: 8.45, pb: -2.0, tp: .12, bp: .17, fov: 31 }, // облёт
+  { at: 0.79, y: 3.95, z: 0.00, h: 11.6, w: 5.30, yaw: 180, pitch: 0,  ox: .21, oy: .21,  pt: 8.45, pb: -1.9, tp: .12, bp: .29, fov: 31 }, // спина
+  { at: 1.00, y: 1.90, z: 0.00, h: 7.60, w: 3.90, yaw: 236, pitch: 2,  ox: .19, oy: .10,  pt: 6.40, pb: -1.7, tp: .11, bp: .31, fov: 26 }, // приближение
 ];
+// огромные слова за спиной. Черта в слове: место, где стоит Юля. p: кадр, под который подогнан размер, a и b: когда слово видно
+// m и d: телефон и компьютер. w, h: ширина и высота в долях экрана, y: середина по высоте, gap: просвет для фигуры
+const WORDS = [
+  { t: 'Ю|ЛЯ',  p: 0,   a: -1,  b: .13, r: 26, night: 1, m: { w: 1.00, h: .15, y: .345, gap: .13 }, d: { w: .58, h: .40, y: .34, gap: .24 } },
+  { t: 'СИ|ЛА', p: .36, a: .27, b: .47, r: 24, m: { w: 1.00, h: .20, y: .28, gap: .27 }, d: { w: .84, h: .42, y: .33, gap: .19 } },
+  { t: 'ПЛ|АН', p: .57, a: .45, b: .69, r: 24, m: { w: 1.00, h: .20, y: .28, gap: .32 }, d: { w: .62, h: .36, y: .32, gap: .27 } },
+  { t: 'ТЕ|ЛО', p: .79, a: .68, b: .92, r: 24, m: { w: 1.00, h: .20, y: .26, gap: .30 }, d: { w: .62, h: .36, y: .31, gap: .25 } },
+];
+const FLOOR = -8.38;
 
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const ST = 11; // x y z | rest x y z | ao | arm | сдвиг век при моргании
@@ -180,9 +190,9 @@ function figure() {
      float brow=(1.-smoothstep(bw*.2,bw*1.35,abs(r.y-by)+hair*.012))*step(.75,r.z)*smoothstep(.99,.8,bt);
      diffuseColor.rgb=mix(diffuseColor.rgb,${v3(new THREE.Color(COLORS.brow))},brow*(.88-.3*bt));
      // губы и румянец
-     float u=ax/.225; float up=6.205+.062*(1.-u*u)-.02*exp(-u*u*50.); float lo=6.2-.105*(1.-u*u);
+     float u=ax/.225; float up=6.248+.112*pow(max(0.,1.-u*u),.85)-.016*exp(-u*u*55.); float lo=6.2-.105*(1.-u*u);
      float lipm=smoothstep(-.012,.012,up-r.y)*smoothstep(-.02,.02,r.y-lo)*smoothstep(1.02,.92,u)*step(.95,r.z);
-     diffuseColor.rgb=mix(diffuseColor.rgb,${v3(lip)}*(.85+.3*n1(r.x*150.)),lipm*.72);
+     diffuseColor.rgb=mix(diffuseColor.rgb,${v3(lip)}*(.85+.3*n1(r.x*150.))*mix(1.,.80,smoothstep(6.24,6.262,r.y)),lipm*.70);diffuseColor.rgb*=1.-.55*exp(-pow((r.y-6.25-.012*u*u)/.0075,2.))*smoothstep(1.06,.8,u)*step(1.2,r.z);
      float ch=exp(-(pow((ax-.42)/.2,2.)+pow((r.y-6.5)/.16,2.)))*step(.6,r.z);diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.80,.76),ch*.75);
      // тень под линией волос
      float hf=hairF(r); diffuseColor.rgb=mix(diffuseColor.rgb,${v3(new THREE.Color(0x2c1e16))},.9*smoothstep(-.05,.03,hf-.03*n1(r.x*170.)));diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.64,.60),smoothstep(-.20,.02,hf)*step(.2,r.z));`,
@@ -323,10 +333,10 @@ const ball = (mat, line) => { const g = G(new THREE.Mesh(new THREE.SphereGeometr
   };
   // fx, fy: место в кадре; s: размер; d: глубина; v: скорость; m: место на телефоне
   return [
-    { o: bell(rubber, lime), fx: .43, fy: -.17, s: .12, d: -1.2, v: .9, r: [.5, .4, .5], m: .37 },
+    { o: bell(rubber, lime), fx: .43, fy: .06, s: .11, d: -1.2, v: .9, r: [.5, .4, .5], m: .37 },
     { o: peach(), fx: -.36, fy: .05, s: .095, d: -.7, v: 1.05, r: [.25, .5, -.2], m: -.36 },
     { o: ball(lime, dark), fx: -.09, fy: .16, s: .045, d: -1.5, v: .6, r: [1, .3, 0], m: -.33 },
-    { o: plate(dark, steel), fx: .45, fy: .27, s: .08, d: -1.4, v: 1.1, r: [1.1, .2, .5], m: .39 },
+    { o: plate(dark, steel), fx: .45, fy: .37, s: .075, d: -1.4, v: 1.1, r: [1.1, .2, .5], m: .39 },
     { o: kettle(cream), fx: .32, fy: .75, s: .06, d: -1, v: 1.5, r: [.1, .9, -.2], m: .34 },
     { o: bell(cream, dark), fx: -.33, fy: -.72, s: .07, d: -1.7, v: .8, r: [-.3, .7, -.6], m: -.36 },
     { o: peach(), fx: .40, fy: .62, s: .045, d: -1.6, v: .5, r: [-.2, 2.2, .3], m: .36 },
@@ -347,13 +357,120 @@ function mist(front) {
     vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: `varying vec2 v;uniform sampler2D t;uniform float a,b,x,s,ar,dy,cx;
       void main(){vec2 u=vec2(v.x*ar,v.y);float n=texture2D(t,u*.42+vec2(x*.5+s*.010,-x*.2)).r*.6+texture2D(t,u*.9+vec2(x*.9-s*.016,.3)).r*.4;
-      float low=${front ? 'smoothstep(.24,-.08,v.y)*.75' : '.55'};float d=clamp(smoothstep(.28,.72,n)*(a*low+b*1.6)+b*b*.75,0.,1.);
+      float low=${front ? 'smoothstep(.24,-.08,v.y)*.42' : '.55'};float d=clamp(smoothstep(.28,.72,n)*(a*low+b*1.6)+b*b*.75,0.,1.);
       ${front ? 'gl_FragColor=vec4(.76,.785,.75,d);' : `
       vec3 night=mix(vec3(.063,.122,.075),vec3(.115,.205,.13),exp(-dot(vec2((v.x-cx)*ar*1.1,v.y-.52),vec2((v.x-cx)*ar*1.1,v.y-.52))*5.));
       vec3 sky=mix(vec3(.875,.89,.86),vec3(.70,.735,.69),smoothstep(0.,1.,v.y));sky+=.07*exp(-dot(vec2((v.x-cx)*ar,v.y-.5),vec2((v.x-cx)*ar,v.y-.5))*4.);
       float dn=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
       gl_FragColor=vec4(mix(mix(night,sky,dy),vec3(.86,.878,.845),d*.75)+dn*.012,1.);`}}` });
   const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); o.frustumCulled = false; o.renderOrder = front ? 10 : -10; return o;
+}
+
+// Зал: светящиеся арки, ниши в стенах, стойка с гантелями и персиковый круг в конце. Вечером горит свет, днём светло.
+const HU = { dy: { value: 0 }, cx: { value: .5 }, ar: { value: 1 }, res: { value: new THREE.Vector2(1, 1) }, tm: { value: 0 }, nf: { value: 17 }, eye: { value: new THREE.Vector3() } };
+const HG = `uniform float dy,cx,ar,tm,nf;uniform vec2 res;uniform vec3 eye;varying vec3 wp;
+vec3 BG(){vec2 v=gl_FragCoord.xy/res;vec2 q=vec2((v.x-cx)*ar,v.y-.5);
+ vec3 night=mix(vec3(.050,.100,.062),vec3(.098,.178,.112),exp(-dot(q,q)*3.));
+ vec3 sky=mix(vec3(.845,.87,.82),vec3(.755,.79,.73),smoothstep(0.,1.,v.y))+.05*exp(-dot(q,q)*4.);
+ return mix(night,sky,dy);}
+float dither(){return (fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.012;}
+float far(){float d=distance(wp,cameraPosition);return 1.-exp(-max(0.,d-46.)/mix(120.,95.,dy));}`;
+const HV = 'varying vec3 wp;varying vec3 lp;varying vec3 ln;';
+const hallMat = (fs, o = {}, head = '', vs = '') => new THREE.ShaderMaterial({
+  uniforms: HU, vertexShader: `${HV}${head}void main(){vec4 q=vec4(position,1.);ln=normal;
+#ifdef USE_INSTANCING
+q=instanceMatrix*q;ln=mat3(instanceMatrix)*normal;
+#endif
+lp=q.xyz;${vs}vec4 w=modelMatrix*q;wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader: HG + HV.replace('varying vec3 wp;', '') + head.replace(/attribute[^;]*;/g, '') + `void main(){${fs}}`, ...o });
+function hall() {
+  const G = new THREE.Group(), add = (g, m, ro) => { const o = new THREE.Mesh(g, m); o.renderOrder = ro; o.frustumCulled = false; G.add(o); return o; };
+  const Hw = 46, Hc = 30, Hl = 170, STEP = 24;
+  // стены и потолок
+  const shell = new THREE.BoxGeometry(Hw * 2, Hc - FLOOR, Hl * 2); shell.translate(0, (Hc + FLOOR) / 2, 0);
+  add(shell, hallMat(`vec3 n=abs(ln);if(n.y>.5&&ln.y<0.)discard;
+    float h=(lp.y-(${FLOOR.toFixed(2)}))/38.4;vec3 day=vec3(.775,.81,.745),nig=vec3(.060,.118,.074);float glow=0.;vec3 add=vec3(0.);
+    if(n.x>.5){ // боковые стены: ряд арочных ниш
+      float z=mod(lp.z,${STEP}.)-${STEP / 2}.;vec2 q=vec2(abs(z),lp.y-9.);float R=8.2;float d=q.y>0.?length(q)-R:max(q.x-R,-(lp.y+2.6));
+      float in_=smoothstep(.12,-.12,d),e=exp(-abs(d)*1.5),e2=exp(-abs(d)*.32);
+      vec3 sky=mix(vec3(.845,.872,.81),vec3(.915,.93,.885),smoothstep(-2.,17.,lp.y));vec3 nw=mix(vec3(.075,.150,.094),vec3(.15,.27,.17),smoothstep(17.,-3.,lp.y));
+      day=mix(day*(.93+.07*h),sky,in_);nig=mix(nig*(.75+.6*h),nw,in_);
+      add=vec3(.62,.80,.40)*(e*.55+e2*.16)*(1.-dy)+vec3(1.)*e*.30*dy;
+      float fl=.5+.5*cos(lp.z*3.1416/.75),px=fwidth(lp.z);day-=.028*fl*(1.-in_)*smoothstep(.5,.1,px);nig-=.012*fl*(1.-in_)*smoothstep(.5,.1,px);
+    }else if(n.z>.5){ // торец: персиковый круг
+      float d=length(vec2(lp.x,lp.y-9.))-15.;float in_=smoothstep(.25,-.25,d);float g=smoothstep(26.,-8.,lp.y);
+      vec3 pe=mix(vec3(.985,.80,.66),vec3(.945,.50,.37),g);
+      day=mix(day,mix(vec3(.99,.88,.79),vec3(.965,.72,.58),g),in_);nig=mix(nig,pe,in_);
+      add=vec3(.95,.52,.34)*exp(-max(d,0.)*.17)*(1.-in_)*mix(.34,.16,dy);
+    }else{ // потолок: световые линии вдоль зала
+      float x=abs(abs(lp.x)-27.);add=vec3(.70,.86,.50)*(exp(-x*2.2)*1.1+exp(-x*.35)*.18)*(1.-dy)+exp(-x*1.6)*.14*dy;day=vec3(.80,.832,.775);nig*=.8;}
+    if(n.z<.5)add+=vec3(.95,.52,.34)*exp(-(170.-abs(lp.z))*.045-abs(lp.y-9.)*.05)*mix(.13,.06,dy);
+    vec3 c=mix(nig,day,dy)+add;c*=mix(1.,.90+.10*smoothstep(0.,.35,h),dy);
+    float f=far();if(n.z>.5)f=mix(f,f*.35,smoothstep(26.,0.,length(vec2(lp.x,lp.y-9.))-14.));gl_FragColor=vec4(mix(c,BG(),f)+dither(),1.);`, { side: THREE.BackSide }), -8);
+  // арки: сердцевина светится, вокруг мягкий ореол; ниже пола лежит их отражение
+  const pts = [], yc = 10.4, R = 15.4; for (let y = FLOOR; y < yc - .01; y += (yc - FLOOR) / 6) pts.push([-R, y, -1, 0]); for (let i = 0; i <= 40; i++) { const a = Math.PI - i / 40 * Math.PI; pts.push([Math.cos(a) * R, yc + Math.sin(a) * R, Math.cos(a), Math.sin(a)]); } for (let i = 5; i >= 0; i--) pts.push([R, FLOOR + (yc - FLOOR) / 6 * i, 1, 0]);
+  const build = mir => {
+    const P = [], N = [], U2 = [], I = [];
+    for (const s of [-1, 1]) for (let k = 5; k >= 0; k--) {
+      const z = s * (30 + STEP * k);
+      for (const flat of mir ? [1] : [0, 1]) { const b = P.length / 3; // 0: обод в глубину, 1: лицевая лента
+        pts.forEach(([x, y, nx, ny], i) => { for (const e of [-1, 1]) {
+          const w = flat ? 5.2 * e : 0; P.push(x + nx * w, mir ? 2 * FLOOR - Math.max(FLOOR, y + ny * w) : Math.max(FLOOR, y + ny * w), z + (flat ? 0 : 1.1 * e)); N.push(nx, ny, flat); U2.push(e, k);
+          if (e > 0 && i) { const q = b + i * 2; I.push(q - 2, q - 1, q, q - 1, q + 1, q); } } }); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uu', new THREE.Float32BufferAttribute(U2, 2)); g.setIndex(I); return g;
+  };
+  const arch = mir => hallMat(`float a=abs(vu.x);float nr=smoothstep(nf*.42,nf,distance(wp,cameraPosition)),f=far();vec3 lime=vec3(.80,.97,.60);vec3 c;float al;
+    if(ln.z<.5){c=mix(vec3(.12,.21,.13),vec3(.955,.965,.935),dy);al=nr*(1.-f*.9);c=mix(c,lime*.9+.1,(1.-dy)*.55)*al;}
+    else{float px=fwidth(vu.x);float core=smoothstep(.055+px,.055-px,a),rim=smoothstep(.16+px,.16-px,a);float halo=exp(-a*7.)*.55+exp(-a*2.8)*.20*smoothstep(1.,.55,a);
+      al=rim*nr*(1.-f*.85);c=mix(mix(vec3(.085,.16,.10),vec3(.885,.91,.855),dy),mix(vec3(.96,1.,.88),vec3(1.),dy),core)*al;
+      c+=mix(lime*halo,vec3(1.)*halo*.16,dy)*(1.-rim*.7)*nr*(1.-f*.8);}
+    ${mir ? `float k=exp(-(${FLOOR.toFixed(2)}-lp.y)*.085)*.55;c*=k;al*=k;` : ''}gl_FragColor=vec4(c,al);`,
+    { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }, 'attribute vec2 uu;varying vec2 vu;', 'vu=uu;');
+  add(build(true), arch(true), -5);
+  // пол: глянцевый, под ногами мягкая тень
+  const fl = new THREE.PlaneGeometry(Hw * 2, Hl * 2); fl.rotateX(-Math.PI / 2); fl.translate(0, FLOOR, 0);
+  add(fl, hallMat(`float d=length(lp.xz),f=far();vec3 V=normalize(wp-cameraPosition);float fr=pow(1.-abs(V.y),4.);
+    float px=fwidth(lp.x)+fwidth(lp.z);float run=smoothstep(.12+px,.12-px,abs(abs(lp.x)-9.5));float j=smoothstep(.07+px,.07-px,abs(mod(lp.z,6.)-3.))*step(abs(lp.x),9.5)*smoothstep(1.2,.3,px);
+    vec3 day=vec3(.745,.785,.715)-.03*j+.11*run,nig=vec3(.043,.085,.054)+.02*j+vec3(.30,.42,.20)*run*.55;vec3 c=mix(nig,day,dy);
+    vec3 R=reflect(V,vec3(0.,1.,0.));float t=(9.-lp.y)/max(R.y,.02);
+    c+=mix(vec3(.13,.17,.09),vec3(.10),dy)*fr;c*=1.-.62*exp(-pow(d/6.4,2.))*mix(1.,.55,dy);
+    gl_FragColor=vec4(mix(c,BG(),f)+dither(),mix(.80,1.,f)*mix(1.,.93,fr));`, { transparent: true, depthWrite: true }), -4);
+  add(build(false), arch(false), -3);
+  // подиум со светящимся кантом
+  const pod = new THREE.CylinderGeometry(8.2, 8.2, .5, 96); pod.translate(0, FLOOR - .02, 0);
+  add(pod, hallMat(`float d=length(lp.xz);float top=step(.5,ln.y);vec3 c=mix(mix(vec3(.10,.185,.12),vec3(.93,.945,.90),dy),mix(vec3(.80,.97,.60),vec3(.79,.93,.62),dy),max(1.-top,smoothstep(7.7,7.85,d)));
+    c*=1.-top*(.58*exp(-pow(length(lp.xz-vec2(0.,.3))/3.2,2.)));gl_FragColor=vec4(mix(c,BG(),far())+dither(),1.);`), -2);
+  // стойка с гантелями вдоль стены
+  const cyl = (r, l, x, seg) => { const g = new THREE.CylinderGeometry(r, r, l, seg); g.rotateZ(Math.PI / 2); g.translate(x, 0, 0); return g.toNonIndexed(); };
+  const parts = [cyl(.95, 1.05, -1.25, 16), cyl(.95, 1.05, 1.25, 16), cyl(.26, 1.6, 0, 8)], dg = new THREE.BufferGeometry();
+  for (const a of ['position', 'normal']) dg.setAttribute(a, new THREE.Float32BufferAttribute(parts.flatMap(p => [...p.attributes[a].array]), 3));
+  const solid = `vec3 L=normalize(vec3(-.4,.8,.25));float sh=.62+.38*max(0.,dot(normalize(ln),L))+.10*ln.y;`;
+  const rows = [-6.4, -3.7, -1.0], cnt = 44, bells = new THREE.InstancedMesh(dg, hallMat(`${solid}vec3 c=mix(vc*.42,vc,dy)*sh+(1.-dy)*vec3(.05,.08,.03)*max(0.,ln.y);gl_FragColor=vec4(mix(c,BG(),far())+dither(),1.);`, {}, 'attribute vec3 ic;varying vec3 vc;', 'vc=ic;'), rows.length * cnt * 2);
+  const M4 = new THREE.Matrix4(), ic = [], tint = [[.79, .94, .60], [.95, .92, .85], [.30, .185, .14]]; let n = 0;
+  for (const sx of [1, -1]) rows.forEach((y, r) => { for (let i = 0; i < cnt; i++) { M4.makeTranslation(sx * (40.4 - r * -.9), y, (i - (cnt - 1) / 2) * 2.5); bells.setMatrixAt(n++, M4); ic.push(...tint[(r + (i % 11 === 7 ? 1 : 0)) % 3]); } });
+  dg.setAttribute('ic', new THREE.InstancedBufferAttribute(new Float32Array(ic), 3)); bells.frustumCulled = false; bells.renderOrder = -7; G.add(bells);
+  const shelf = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, .28, cnt * 2.5 + 2), hallMat(`${solid}vec3 c=mix(vec3(.09,.16,.10),vec3(.93,.94,.90),dy)*sh;gl_FragColor=vec4(mix(c,BG(),far())+dither(),1.);`), 6);
+  [1, -1].forEach((sx, k) => rows.forEach((y, r) => { M4.makeTranslation(sx * (40.4 + r * .9), y - 1.1, 0); shelf.setMatrixAt(k * 3 + r, M4); })); shelf.frustumCulled = false; shelf.renderOrder = -7; G.add(shelf);
+  return G;
+}
+// огромные слова в пространстве за фигурой
+function words(at, G) {
+  return WORDS.map(w => {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), tex = new THREE.CanvasTexture(c); c.width = 2048; c.height = 512; tex.anisotropy = 8;
+    const [A, B] = w.t.split('|'), box = t => { const m = x.measureText(t); return { l: m.actualBoundingBoxLeft, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent }; };
+    w.draw = gap => { // буквы занимают холст целиком, между половинами остаётся просвет
+      w.gap = gap; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 2048, 512); x.font = '800 400px Unbounded, Arial'; x.fillStyle = '#fff';
+      const p = box(A), q = box(B), a = Math.max(p.a, q.a), d = Math.max(p.d, q.d), half = 1016 * (1 - gap), sx = half / p.w, s2 = half / q.w, sy = 496 / (a + d), x2 = 1024 + 1016 * gap;
+      x.setTransform(sx, 0, 0, sy, 8 + p.l * sx, 8 + a * sy); x.fillText(A, 0, 0); x.setTransform(s2, 0, 0, sy, x2 + q.l * s2, 8 + a * sy); x.fillText(B, 0, 0);
+      w.asp = (p.w + q.w) / (a + d); tex.needsUpdate = true; };
+    w.draw(w.m.gap); document.fonts?.load('800 400px Unbounded', w.t).then(() => { w.draw(w.gap); w.fit?.(); }, () => {});
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: tex }, o: { value: 0 }, c: { value: new THREE.Color() }, k: { value: 0 } },
+      vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'varying vec2 v;uniform sampler2D t;uniform float o,k;uniform vec3 c;void main(){float a=texture2D(t,v).a;float s=smoothstep(k*1.25-.25,k*1.25,1.-v.y);gl_FragColor=vec4(c,a*o*mix(.80,1.,v.y)*(k>0.?1.-s:1.));}' });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m), yaw = at(w.p).yaw * Math.PI / 180; o.renderOrder = -1; o.frustumCulled = false;
+    o.rotation.y = -yaw; w.dir = [Math.sin(yaw), -Math.cos(yaw)]; const hub = new THREE.Group(); w.yaw = yaw; hub.add(o); G.add(hub); return { w, o, hub, u: m.uniforms };
+  });
 }
 
 function studio(renderer) {
@@ -368,14 +485,14 @@ export function start(canvas, still) {
   const gl = renderer.getContext();
   renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, .3, 120), body = figure();
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, .5, 420), body = figure(), room = hall();
   const items = gear(), fogB = mist(false), fogF = mist(true); items.forEach(i => scene.add(i.o)); scene.add(fogB, fogF);
-  scene.add(body); scene.environment = studio(renderer); scene.environmentIntensity = .62;
+  scene.add(body, room); scene.environment = studio(renderer); scene.environmentIntensity = .62;
   const key = new THREE.DirectionalLight(0xffeadb, 2.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = .025; key.shadow.radius = 7;
   const rimR = new THREE.DirectionalLight(0xffd2a8, 3.2), rimL = new THREE.DirectionalLight(0xeaf6df, 2.8);
   for (const l of [key, rimR, rimL]) scene.add(l, l.target);
-  const tan = Math.tan(cam.fov * Math.PI / 360), T = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  const pos = KEYS.map(k => k.at), names = ['y', 'z', 'h', 'w', 'yaw', 'pitch', 'ox', 'oy', 'up', 'pt', 'pb', 'tp', 'bp'];
+  const T = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+  const pos = KEYS.map(k => k.at), names = ['y', 'z', 'h', 'w', 'yaw', 'pitch', 'ox', 'oy', 'up', 'pt', 'pb', 'tp', 'bp', 'fov'];
   // монотонная кубическая интерполяция: камера не останавливается между ключами
   const curve = names.map(n => {
     const v = KEYS.map(k => n === 'h' || n === 'w' ? Math.log(k[n]) : k[n] || 0), d = [], m = [];
@@ -389,8 +506,21 @@ export function start(canvas, still) {
     names.forEach((n, j) => { const { v, m } = curve[j]; const r = (2 * t3 - 3 * t2 + 1) * v[i] + (t3 - 2 * t2 + t) * H * m[i] + (-2 * t3 + 3 * t2) * v[i + 1] + (t3 - t2) * H * m[i + 1]; o[n] = n === 'h' || n === 'w' ? Math.exp(r) : r; }); o.p = p;
     return o;
   };
-  let W = 1, H = 1;
-  function size(w, h, dpr) { W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; }
+  let W = 1, H = 1; const type = words(at, room);
+  // сколько фигуры видно в кадре: на телефоне она вписана в место между меню и текстом
+  const view = k => {
+    const portrait = W / H < 1 && k.pt !== undefined; let vh = Math.max(k.h, k.w / (W / H)), sh = k.oy;
+    if (portrait) { const room = 1 - k.tp - k.bp; vh = (k.pt - k.pb) / room; sh = .5 - (k.tp + room / 2) - ((k.pt + k.pb) / 2 - k.y) / vh; }
+    return { portrait: W / H < 1, vh, sh, dist: vh / 2 / Math.tan((k.fov || 22) * Math.PI / 360) };
+  };
+  function size(w, h, dpr) {
+    W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; HU.res.value.set(w * dpr, h * dpr);
+    for (const { w: d, o } of type) (d.fit = () => { // размер и место слова считаются по его кадру, дальше оно живёт в пространстве
+      const k = at(d.p), { portrait, vh, sh, dist } = view(k), f = portrait ? d.m : d.d, z = (dist + d.r) / dist, ww = f.w * vh * W / H * z; if (d.gap !== f.gap) d.draw(f.gap);
+      const hh = Math.min(f.h * vh * z, ww * (1 - f.gap) / d.asp * 2.6), up = portrait ? sh : k.up || 0;
+      o.scale.set(ww, hh, 1); o.position.set(d.dir[0] * d.r, k.y + (.5 - f.y - up) * vh * z, d.dir[1] * d.r);
+    })();
+  }
   const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   // дыхание, моргание, взгляд в камеру и инерция волос
   let lastT = 0, lastYaw = null, sw = 0, sv = 0, nextBlink = 2.4;
@@ -407,17 +537,14 @@ export function start(canvas, still) {
     for (const e of eyes) { e.rotation.set(-gaze.y, gaze.x, 0); }
   }
   function frame(k, mx = 0, my = 0, time = 0) {
-    const p = k.p ?? 0, day = ss(.17, .27, p) * (1 - ss(.88, .96, p)), burst = Math.max(Math.exp(-(((p - .215) / .03) ** 2)), .8 * Math.exp(-(((p - .915) / .022) ** 2)));
+    const p = k.p ?? 0, day = ss(.21, .30, p) * (1 - ss(.89, .96, p)), burst = 0;
     scene.environmentIntensity = .62 + .2 * day; key.intensity = 2.7 + .5 * day;
-    const portrait = W / H < 1;
-    let vh = Math.max(k.h, k.w / (W / H)), sh = k.oy;
-    if (portrait && k.pt !== undefined) { // фигура вписана в место между меню и текстом
-      const room = 1 - k.tp - k.bp; vh = (k.pt - k.pb) / room;
-      sh = .5 - (k.tp + room / 2) - ((k.pt + k.pb) / 2 - k.y) / vh;
-    }
-    const dist = vh / 2 / tan;
+    const { portrait, vh, sh, dist } = view(k); if (cam.fov !== (k.fov || 22)) { cam.fov = k.fov || 22; }
     body.rotation.y = (k.yaw + mx * 5 + (time ? Math.sin(time * .42) * 1.1 : 0)) * Math.PI / 180;
-    alive(k, time); const far = p > .2; if (body.userData.hair.castShadow !== far) { body.userData.hair.castShadow = body.userData.cap.castShadow = far; frame.sig = 1e9; }
+    alive(k, time); const far = vh > 8;
+    room.rotation.y = (k.yaw + mx * 3) * Math.PI / 180; room.visible = !k.solo;
+    HU.dy.value = day; HU.nf.value = 17 + 34 * ss(.86, .97, p); HU.cx.value = portrait ? .5 : .5 + k.ox; HU.ar.value = W / H; HU.tm.value = time;
+    for (const { w, o, hub, u } of type) { hub.rotation.y = (w.yaw - room.rotation.y) * (portrait ? .78 : .5); const i = ss(w.a, w.a + .06, p), e = ss(w.b - .06, w.b, p); u.o.value = i * (1 - e); o.visible = u.o.value > .004; u.k.value = w.a < 0 ? 0 : 1 - i; if (w.night) u.c.value.setRGB(.79, .957, .561); else u.c.value.setRGB(.60, .80, .36); } if (body.userData.hair.castShadow !== far) { body.userData.hair.castShadow = body.userData.cap.castShadow = far; frame.sig = 1e9; }
     T.set(0, k.y, k.z).applyAxisAngle(UP, body.rotation.y);
     const pt = (k.pitch + my * 3) * Math.PI / 180;
     cam.position.set(T.x, T.y - Math.sin(pt) * dist, T.z + Math.cos(pt) * dist); cam.lookAt(T);
@@ -425,14 +552,14 @@ export function start(canvas, still) {
     key.position.set(T.x - 7, T.y + 7, T.z + 8); key.target.position.copy(T);
     rimR.position.set(T.x + 9, T.y + 3, T.z - 7); rimR.target.position.copy(T);
     rimL.position.set(T.x - 8, T.y + 2, T.z - 9); rimL.target.position.copy(T);
-    const e = Math.min(9, Math.max(1.6, vh * .62)), c = key.shadow.camera;
+    const e = Math.min(10.5, Math.max(1.6, vh * .62)), c = key.shadow.camera;
     c.left = c.bottom = -e; c.right = c.top = e; c.near = 1; c.far = 30; c.updateProjectionMatrix();
     const vw = vh * W / H;
     for (const [i, it] of items.entries()) {
       const fy = ((it.fy + p * it.v + .85) % 1.7 + 1.7) % 1.7 - .85, z = it.d * vh * .5, per = 1 - z / dist;
       it.o.visible = !k.solo; const fx = portrait ? it.m : it.fx;
       it.o.position.set(T.x + (fx * vw + (portrait ? 0 : -k.ox * vw)) * per - mx * vh * .02 * (i % 3 + 1), T.y - fy * vh * per + (portrait ? -sh * vh : 0) * per + Math.sin(time * .5 + i * 1.7) * vh * .012, T.z + z);
-      it.o.scale.setScalar(it.s * vh * (portrait ? .5 : 1) * per); it.o.rotation.set(it.r[0] + time * .05 + p * 1.6, it.r[1] + time * .07 + p * 2.4, it.r[2]);
+      const size = it.s * vh * (portrait ? .5 : 1) * per; const low = FLOOR + size * 1.15; if (it.o.position.y < low) { it.o.position.y = low; if (portrait || it.fx < 0) it.o.visible = false; } it.o.scale.setScalar(size); it.o.rotation.set(it.r[0] + time * .05 + p * 1.6, it.r[1] + time * .07 + p * 2.4, it.r[2]);
     }
     for (const f of [fogB, fogF]) { const u = f.material.uniforms; u.a.value = day; u.dy.value = day; u.cx.value = portrait ? .5 : .5 + k.ox; u.b.value = f === fogF ? burst : 0; u.x.value = p * 1.6; u.s.value = time; u.ar.value = W / H; }
     const sig = body.rotation.y + vh * 7 + T.y; if (Math.abs(sig - (frame.sig ?? 1e9)) > .004 || !((frame.n = (frame.n || 0) + 1) % 5)) { renderer.shadowMap.needsUpdate = true; frame.sig = sig; }
