@@ -149,7 +149,7 @@ footer .logo{font-size:clamp(84px,18vw,270px);line-height:.86;letter-spacing:-.0
 </main>
 <footer><span class="logo">Юля</span><div><a href="https://www.instagram.com/pshlnht/">Instagram @pshlnht</a><a href="https://t.me/pshlnht">Telegram-канал</a><a href="https://t.me/YuliaPeachBot?start=site">Telegram-бот</a><a href="#film">Наверх</a></div></footer>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>{
 const $=i=>document.getElementById(i);
 const plans=[
@@ -204,8 +204,8 @@ if(!calm&&matchMedia('(hover:hover)').matches)stage.addEventListener('pointermov
 text(cur);
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 try{
- if(window.CLIPS?.length){const m=await import('./film.js');scene=await m.start(cv,window.CLIPS)}
- else{await load('mesh.js');const m=await import('./scene.js');scene=m.start(cv)}
+ if(window.CLIPS?.length){const m=await import('./film.js?v=2');scene=await m.start(cv,window.CLIPS)}
+ else{await load('mesh.js?v=2');const m=await import('./scene.js?v=2');scene=m.start(cv)}
  size();stage.classList.add('on');cv.addEventListener('webglcontextrestored',()=>{dirty=true;ask()});
 }catch(e){console.warn(e);stage.classList.add('flat')}
 </script>
