@@ -148,64 +148,8 @@ out=dict(body=pack(V,bq,True),cloth=pack(VT,tq),head=pack(V,hq))
 lq=[q if len(q)==4 else q+[q[2]] for k in F if 'lashes' in k for q in F[k]]
 out['lash']=pack(V,lq,True)
 out['eyes']=[[*((a+b)/2).round(4),round(float((b-a)[0]/2),4),round(float(b[2]),4)] for a,b in EY]
-# long curly hair: locks fall from the scalp and slide over the body
-from scipy.spatial import cKDTree
-sb=body[:,:3];sm=trimesh.Trimesh(sb,bT,process=False);sn=np.array(sm.vertex_normals);ok=sb[:,1]>1;tree=cKDTree(sb[ok]);sbo,sno=sb[ok],sn[ok]
-def hf(p):
-    y,z=p[:,1],p[:,2]
-    yh=5.95+.45*ss(-.25,.2,z)+.2*ss(.2,.6,z)+.45*ss(.6,.78,z)+.4*ss(.78,1.2,z)
-    return np.minimum(y-yh,(np.hypot((z-.41)/.21,(y-6.66)/.3)-1)*.2)
-rs_=body[:,3:6];H0=np.array([0,6.95,.3])
-cand=np.where((hf(rs_)>.03)&(rs_[:,1]>6.2)&(np.abs(sb[:,0])<.95)&(np.einsum('ij,ij->i',sn,sb-H0)>.2))[0]
-rg=np.random.default_rng(4)
-def spread(c,n):
-    sel=[c[np.argmax(sb[c,1])]];dm=np.full(len(c),9.)
-    for _ in range(n-1):
-        dm=np.minimum(dm,np.linalg.norm(sb[c]-sb[sel[-1]],axis=1));sel.append(c[dm.argmax()])
-    return np.array(sel)
-part=cand[(np.abs(sb[cand,0])<.16)&(sb[cand,2]>-.35)]
-A=np.concatenate([part[rg.integers(0,len(part),150)],spread(cand,110)]);nA=len(A)   # гладкие пряди у корней
-B=np.concatenate([spread(cand,250),part[rg.integers(0,len(part),70)]])               # кудри
-sel=np.concatenate([A,B]);m=len(sel);comb=np.arange(m)<nA
-p=sb[sel]+sn[sel]*(.075+.10*np.exp(-(sb[sel][:,0]/.2)**2))[:,None]+rg.normal(size=(m,3))*.015;n=sn[sel];sx=np.where(p[:,0]+rg.normal(size=m)*.01>=0,1,-1)
-front=ss(.0,.62,p[:,2]);atpart=np.exp(-(p[:,0]/.2)**2)
-d=n*.03+np.stack([sx*(.25+.75*front+.3*atpart)+rg.normal(size=m)*.22*(1-front),-.10-.25*(1-atpart),-.12-.38*front*(1-.5*atpart)],1)
-d/=np.linalg.norm(d,axis=1)[:,None]
-L=np.where(comb,rg.uniform(.75,1.35,m),3.75+rg.uniform(-.75,.5,m)-.45*front);N=40;st=(L/N)[:,None]
-vol=np.where(comb,rg.uniform(0,.05,m),rg.uniform(.02,.36,m));zm=rg.uniform(.16,.56,m);P_=[p.copy()]
-for i in range(N):
-    g=np.where(comb,.13,.2)*ss(8.2,7.0,p[:,1])+.04
-    d=d*.88+np.stack([np.zeros(m),-g,np.zeros(m)],1)+rg.normal(size=(m,3))*.022;d/=np.linalg.norm(d,axis=1)[:,None];p=p+d*st
-    for _ in range(3):
-        _,j=tree.query(p);dist=np.einsum('ij,ij->i',p-sbo[j],sno[j])
-        need=.105+np.where(comb,.012,.03)+vol*ss(7.25,6.1,p[:,1])*(1-.45*ss(5.4,4.6,p[:,1]))-dist
-        h=need>0;p[h]+=sno[j][h]*need[h,None]*.8
-        h=(dist>.2+vol+.12)&(p[:,1]>6.3);p[h]-=sno[j][h]*((dist-vol-.3)[h,None]).clip(0,.09)
-        face=(p[:,2]>.2)&(p[:,1]<7.25)&(p[:,1]>5.6)&(np.abs(p[:,0])<.80);p[face,0]+=(sx*.80-p[:,0])[face]*.6
-        fz=(p[:,1]<7.4)&(p[:,1]>5.3)&(p[:,2]>zm);p[fz,2]+=(zm-p[:,2])[fz]*.35
-    d=(p-P_[-1]);d/=np.linalg.norm(d,axis=1)[:,None]+1e-9;P_.append(p.copy())
-# пряди у лица: от пробора вниз, закрывают виски и уши
-from scipy.interpolate import CubicSpline
-FR=[]
-for q in range(76):
-    s_=1 if q%2 else -1;z0=rg.uniform(.15,1.0);z1=rg.uniform(.16,.9);a_=rg.uniform(0,.24);b_=rg.uniform(0,.3);yend=rg.uniform(3.9,5.1)
-    top=7.86-.42*max(0,z0-.45)**1.6
-    K=np.array([[s_*.04,top,z0],[s_*.42,top-.14,z0*.96],[s_*(.80-.12*z1),7.36,z0*.45+z1*.55],[s_*(.93-.14*z1+a_*.6),6.85,z1],[s_*(.95-.14*z1+a_),6.3,z1],[s_*(.92+a_+b_*.3),5.7,z1],[s_*(.92+b_),5.2,z1+.05],[s_*(.9+b_),yend,z1+.18]])
-    t_=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(K,axis=0),axis=1))]);FR.append(CubicSpline(t_,K)(np.linspace(0,t_[-1],N+1)))
-FR=np.array(FR);X=FR.reshape(-1,3)
-for _ in range(6):
-    _,j=tree.query(X);dist=np.einsum('ij,ij->i',X-sbo[j],sno[j]);need=.13+.05*((np.arange(len(X))//(N+1))%4)*ss(7.5,6.6,X[:,1])-dist;h=need>0;X[h]+=sno[j][h]*need[h,None]*.7
-FR=X.reshape(FR.shape)
-PS=np.stack(P_,1);bad=comb&((PS[:,:,1]<7.25)&(PS[:,:,2]>.35)).any(1);PS=PS[~bad];vol=vol[~bad];nA=int((comb&~bad).sum())
-C=np.concatenate([PS,FR]);vol=np.concatenate([vol,rg.uniform(.15,.36,len(FR))]);m=len(C)
-for _ in range(2):C[:,2:-1]=(C[:,1:-2]+2*C[:,2:-1]+C[:,3:])/4
-C[:,2:-1]=(C[:,1:-2]+2*C[:,2:-1]+C[:,3:])/4
-# живая неровность, чтобы локоны не шли параллельно
-u_=np.linspace(0,1,C.shape[1])[None,:,None];f_=rg.uniform(1.2,3.2,(m,1,3));q_=rg.uniform(0,6.28,(m,1,3))
-C=C+np.where(np.arange(m)<nA,0,1)[:,None,None]*.085*ss(.12,.5,u_)*np.sin(u_*6.28*f_+q_)
-C=C[:,::2];print('locks',nA,C.shape,C.reshape(-1,3).min(0),C.reshape(-1,3).max(0))
-out['locks']=dict(m=m,c=nA,n=C.shape[1],p=base64.b64encode((C*3200).round().astype('<i2').tobytes()).decode(),v=[int(x*100) for x in vol])
 open('mesh.js','w').write('window.MESH='+json.dumps(out,separators=(',',':'))+';\n');import os;print(os.path.getsize('mesh.js'))
+import subprocess,sys;subprocess.run([sys.executable,'hair.py'],check=True)   # причёска
 import view,cv2
 def shade(P_,Q,**k):
     Q=np.array(Q);return view.shot(P_,np.concatenate([Q[:,:3],Q[:,[0,2,3]]]),**k)

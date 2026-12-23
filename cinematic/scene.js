@@ -91,10 +91,10 @@ float h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
   mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float hairF(vec3 r){float z=r.z;
- float y=5.95+.45*smoothstep(-.25,.2,z)+.2*smoothstep(.2,.6,z)+.45*smoothstep(.6,.78,z)+.4*smoothstep(.78,1.2,z);
- float ear=(length(vec2((z-.41)/.21,(r.y-6.66)/.3))-1.)*.2;
- return min(r.y-y,ear);}
+float archF(vec3 r){float x=r.x/.57,y=(r.y-6.5)/.95;return (sqrt(x*x+pow(max(y,0.),2.6))-1.)*.55;}
+float hairF(vec3 r){float y=5.95+.45*smoothstep(-.25,.2,r.z)+.2*smoothstep(.2,.6,r.z);
+ float ear=(length(vec2((r.z-.41)/.21,(r.y-6.66)/.3))-1.)*.2;
+ return min(min(r.y-y,ear),r.z>.3?archF(r)-.03*smoothstep(7.45,7.2,r.y):9.);}
 float legF(vec3 r){return min(1.95-r.y,r.y+6.9);}
 float smax(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return max(a,b)+h*h*k*.25;}
 float braF(vec3 r){float x=abs(r.x),k=clamp((r.y-3.6)/1.2,0.,1.);
@@ -113,7 +113,8 @@ const VHEAD = '#include <common>\nattribute vec3 rest;attribute vec2 aux;attribu
 const vlife = hair => `#include <begin_vertex>
 vRest=rest;vAux=aux;transformed+=lid*uBlink;
 {float cb=smoothstep(2.5,3.6,position.y)*(1.-smoothstep(4.9,5.6,position.y));
-${hair ? `float w=rest.z*rest.z;float an=-uSwing*w;transformed.xz=mat2(cos(an),-sin(an),sin(an),cos(an))*transformed.xz;
+${hair ? `transformed+=-hs*aux.y*(rest.y*2.-1.)+cs*aux.y*(rest.y*2.-1.)*(.6+.4*abs(dot(hs,cs)));
+float w=rest.z*rest.z;float an=-uSwing*w;transformed.xz=mat2(cos(an),-sin(an),sin(an),cos(an))*transformed.xz;
 transformed+=vec3(sin(uTime*.9+rest.x*.6),0.,cos(uTime*.7+rest.x*.9))*.028*w;` : 'transformed+=normal*(.017*uBreath*cb*(1.-aux.y));'}
 transformed.y+=.015*uBreath*smoothstep(3.2,4.9,position.y);}`;
 function patch(mat, { cut = '', color = '', rough = '', height = '', hair = false, spec = '' }) {
@@ -121,10 +122,15 @@ function patch(mat, { cut = '', color = '', rough = '', height = '', hair = fals
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', VHEAD + (hair ? 'attribute vec3 tang;varying vec3 vTan;' : ''))
-      .replace('#include <begin_vertex>', vlife(hair) + (hair ? 'vTan=normalMatrix*tang;' : ''));
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + (hair ? 'varying vec3 vTan;' : '') + GL)
+      .replace('#include <begin_vertex>', vlife(hair) + (hair ? 'vTan=normalMatrix*tang;' : ''))
+      // прядь всегда повёрнута к камере, иначе с ребра она превращается в нитку
+      .replace('#include <beginnormal_vertex>', hair ? `vec3 hs=normalize(cross(normal,tang));vec3 co=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position;
+vec3 cs=normalize(cross(co,tang)+1e-5);vec3 objectNormal=normalize(normal+cs*(rest.y*2.-1.)*.45);` : '#include <beginnormal_vertex>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + (hair ? 'varying vec3 vTan;' : 'uniform float uBlink;') + GL)
       .replace('#include <color_fragment>', `vec3 r=vRest;${cut}\n${color}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=roughness;${rough}`)
+      // лента повёрнута к камере, поэтому нормаль не переворачивается у «изнанки»
+      .replace('#include <normal_fragment_begin>', hair ? 'float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;' : '#include <normal_fragment_begin>')
       .replace('#include <normal_fragment_maps>', height ? `{float H=0.;${height}\nnormal=bump(normal,H,-vViewPosition);}` : '')
       .replace('#include <emissivemap_fragment>', spec)
       .replace('#include <aomap_fragment>', `float occ=mix(.25,1.,vAux.x);reflectedLight.indirectDiffuse*=occ;reflectedLight.indirectSpecular*=occ*occ;reflectedLight.directDiffuse*=mix(.55,1.,vAux.x);reflectedLight.directSpecular*=occ;`);
@@ -179,7 +185,7 @@ function figure() {
      diffuseColor.rgb=mix(diffuseColor.rgb,${v3(lip)}*(.85+.3*n1(r.x*150.)),lipm*.72);
      float ch=exp(-(pow((ax-.42)/.2,2.)+pow((r.y-6.5)/.16,2.)))*step(.6,r.z);diffuseColor.rgb*=mix(vec3(1.),vec3(1.1,.80,.76),ch*.75);
      // тень под линией волос
-     float hf=hairF(r); diffuseColor.rgb=mix(diffuseColor.rgb,${v3(new THREE.Color(0x2c1e16))},.8*smoothstep(-.11,.02,hf-.05*n1(mix(r.x*46.,(r.y+r.z*.6)*40.,smoothstep(.35,.7,abs(r.x))))));diffuseColor.rgb*=mix(1.,.72,smoothstep(-.34,-.02,hf)*step(.2,r.z));`,
+     float hf=hairF(r); diffuseColor.rgb=mix(diffuseColor.rgb,${v3(new THREE.Color(0x2c1e16))},.9*smoothstep(-.05,.03,hf-.03*n1(r.x*170.)));diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.64,.60),smoothstep(-.20,.02,hf)*step(.2,r.z));`,
     rough: `roughnessFactor+= .1*(n3(r*40.)-.5)-lipm*.14;`,
     height: `H=.0006*n3(r*75.);`,
   }));
@@ -196,64 +202,71 @@ function figure() {
   const cap = smooth(unpack(M.head)), cg = geom(cap), p = cg.attributes.position, nrm = cg.attributes.normal, rs = cg.attributes.rest;
   const st = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   for (let i = 0; i < p.count; i++) {
-    const y = rs.getY(i), z = rs.getZ(i);
-    const yh = 5.95 + .45 * st(-.25, .2, z) + .2 * st(.2, .6, z) + .45 * st(.6, .78, z) + .4 * st(.78, 1.2, z);
-    const f = Math.min(y - yh, (Math.hypot((z - .41) / .21, (y - 6.66) / .3) - 1) * .2), t = .006 + .085 * st(-.02, .4, f);
+    const x = rs.getX(i), y = rs.getY(i), z = rs.getZ(i);
+    const yh = 5.95 + .45 * st(-.25, .2, z) + .2 * st(.2, .6, z), arch = z > .3 ? (Math.sqrt((x / .57) ** 2 + Math.max(0, (y - 6.5) / .95) ** 2.6) - 1) * .55 : 9;
+    const f = Math.min(y - yh, (Math.hypot((z - .41) / .21, (y - 6.66) / .3) - 1) * .2, arch), t = .004 + .03 * st(0, .3, f);
     p.setXYZ(i, p.getX(i) + nrm.getX(i) * t, p.getY(i) + nrm.getY(i) * t, p.getZ(i) + nrm.getZ(i) * t);
   }
   cg.computeVertexNormals();
   const hairM = o => phys({ color: COLORS.hair, roughness: .8, specularIntensity: .15, ...o });
-  const capMesh = add(cg, patch(hairM({ color: 0x2c1e16, alphaTest: .5, alphaToCoverage: true }), {
-    cut: `float an=r.z*1.5+.25*abs(r.x);float hf=hairF(r);float fine=n1(an*40.);float hl=n1(mix(r.x*46.,(r.y+r.z*.6)*40.,smoothstep(.35,.7,abs(r.x))));diffuseColor.a=smoothstep(.0,.07,hf-.05*hl);`,
-    color: `float s1=n1(an*30.+2.*n1(r.z*2.)),s2=n1(an*84.);diffuseColor.rgb*=(.6+.5*s1+.35*s2)*.38;`,
+  const capMesh = add(cg, patch(hairM({ color: 0x241a14, alphaTest: .5, alphaToCoverage: true }), {
+    cut: `float an=r.z*1.5+.25*abs(r.x);float hf=hairF(r);float fine=n1(an*40.);float hl=n1(r.x*170.);diffuseColor.a=smoothstep(.0,.07,hf-.05*hl);`,
+    color: `float s1=n1(an*30.+2.*n1(r.z*2.)),s2=n1(an*84.);diffuseColor.rgb*=(.6+.5*s1+.35*s2)*1.1;`,
     rough: `roughnessFactor=.85;`,
   }));
   G.userData.cap = capMesh; capMesh.customDepthMaterial = depth(`if(hairF(r)<.03)discard;`);
-  // длинные кудри: лента завивается вокруг своей линии, шейдер делит её на тонкие волоски
-  const lk = M.locks, lp = new Int16Array(bytes(lk.p).buffer), small = innerWidth < 700, SEG = small ? 46 : 60, COPY = small ? 3 : 4;
-  const LP = [], LN = [], LR = [], LA = [], LT = [], LI = [], H0 = new THREE.Vector3(0, 6.95, .25), W3 = () => new THREE.Vector3();
-  const v1 = W3(), t1 = W3(), A1 = W3(), B1 = W3(), R1 = W3(), O1 = W3(), S1 = W3(), N1 = W3(), H1 = W3();
-  for (let k0 = 0; k0 < lk.c + (lk.m - lk.c) * COPY; k0++) {
-    const comb = k0 < lk.c, k = comb ? k0 : lk.c + (k0 - lk.c) % (lk.m - lk.c);
-    const pts = []; for (let i = 0; i < lk.n; i++) { const o = (k * lk.n + i) * 3; pts.push(new THREE.Vector3(lp[o] / 3200, lp[o + 1] / 3200, lp[o + 2] / 3200)); }
-    const c = new THREE.CatmullRomCurve3(pts), h = x => { const q = Math.sin((k0 + 1) * x) * 43758.5453; return q - Math.floor(q); };
-    const kk = k - lk.c, g = x => { const q = Math.sin((kk + 1) * x) * 43758.5453; return q - Math.floor(q); }, tw = Math.floor((k0 - lk.c) / (lk.m - lk.c)), twin = tw > 0;
-    const seg = comb ? 22 : SEG, ph = comb ? h(12.9) * 6.283 : g(12.9) * 6.283 + tw * 1.35 + (twin ? h(4.4) * 1.1 : 0), turns = 2.9 + g(78.2) * 2.3 + (twin ? h(6.6) * .5 : 0), dir = g(3.7) > .5 ? 1 : -1;
-    const amp = comb ? .012 : (.07 + .06 * g(9.1)) * (twin ? .72 + .45 * h(8.8) : 1), wid = comb ? .05 + .05 * h(5.3) : .026 + .026 * h(5.3), vol = lk.v[k] / 100;
-    const Q = [], RR = [], TT = [];
-    c.getTangent(0, t1); A1.set(0, 0, 1).cross(t1).normalize();
+  // Причёска: вокруг каждой направляющей собран локон из нескольких лент, шейдер делит ленту на тонкие волоски.
+  // У корней прядь гладкая, с уровня глаз завивается. Поверх идёт пух из одиночных волосков.
+  const lk = M.locks, lp = new Int16Array(bytes(lk.p).buffer), small = innerWidth < 700, SEG = small ? 40 : 56, COPY = small ? 4 : 6, FUZZ = small ? 220 : 380;
+  const LP = [], LN = [], LR = [], LA = [], LT = [], LI = [], W3 = () => new THREE.Vector3();
+  const v1 = W3(), t1 = W3(), R1 = W3(), O1 = W3(), S1 = W3(), H1 = W3(), N1 = W3();
+  const curves = Array.from({ length: lk.m }, (_, k) => new THREE.CatmullRomCurve3(Array.from({ length: lk.n }, (_, i) => new THREE.Vector3().fromArray(lp, (k * lk.n + i) * 3).multiplyScalar(1 / 3200))));
+  const front = lk.t.map((t, i) => t < 6 ? i : -1).filter(i => i >= 0);
+  for (let k0 = 0; k0 < lk.m * COPY + FUZZ; k0++) {
+    const fuzz = k0 >= lk.m * COPY, tw = fuzz ? 0 : k0 % COPY;
+    const h = x => { const q = Math.sin((k0 + 1) * x) * 43758.5453; return q - Math.floor(q); };
+    const wisp = fuzz && k0 % 5 === 0, k = fuzz ? (wisp ? front[Math.floor(h(5.1) * front.length)] : Math.floor(h(5.1) * lk.m)) : Math.floor(k0 / COPY);   // каждый пятый волосок пуха выбивается у лица
+    const g = x => { const q = Math.sin((k + 1) * x) * 43758.5453; return q - Math.floor(q); };
+    const lay = lk.v[k] / 100, t = lk.t[k] / 100, face = Math.exp(-((t / .13) ** 2)), c = curves[k], seg = fuzz ? 48 : SEG;
+    const u0 = .27 + .19 * g(7.7), side = c.points[8].x > 0 ? 1 : -1, turns = 3.4 + 1.7 * g(78.2) + (h(6.6) - .5) * (fuzz ? 3 : 1.1), dir = (g(3.7) > .14 ? 1 : -1) * side, ph = t * 10 + lay * 1.6 + (g(12.9) - .5) * 1.9 + (h(4.4) - .5) * (fuzz ? 5 : 1.5);
+    const amp = (.045 + .075 * g(9.1) ** 1.3) * (fuzz ? 1.5 : .7 + .6 * h(8.8)), wid = fuzz ? .0042 : ((small ? .031 : .027) + .022 * h(5.3)) * (tw ? 1 : 1.25);
+    const ox = wisp ? (c.points[8].x > 0 ? 1 : -1) * (.03 + .06 * h(8.1)) : fuzz ? 0 : (h(2.3) - .5) * .11, oy = fuzz ? .02 + .10 * h(3.1) ** 2 : (h(9.7) - .35) * .035, us = fuzz ? h(1.9) * .5 : 0, ue = fuzz ? Math.min(1, us + .25 + .5 * h(2.7)) : 1 - .10 * h(6.1);
+    const at = w0 => fuzz ? us + (ue - us) * w0 : (w0 < .2 ? w0 / .2 * u0 : u0 + (w0 - .2) / .8 * (ue - u0));   // на завиток больше точек
+    const Q = [], RR = [], OO = [];
     for (let i = 0; i <= seg; i++) {
-      const u = i / seg; c.getPoint(u, v1); c.getTangent(u, t1);
-      A1.addScaledVector(t1, -A1.dot(t1)).normalize(); B1.crossVectors(t1, A1);
-      const w = amp * (comb ? 1 : Math.min(1, .08 + 2.1 * Math.max(0, u - .1))) * (1 + .35 * u), an = ph + dir * turns * 6.283 * (comb ? u * .5 : Math.max(0, u - .05) ** .95);
-      R1.copy(A1).multiplyScalar(Math.cos(an)).addScaledVector(B1, Math.sin(an));
-      Q.push(v1.clone().addScaledVector(R1, w)); RR.push(R1.clone()); TT.push(v1.clone());
+      const w0 = i / seg, u = at(w0); c.getPoint(u, v1); c.getTangent(u, t1);
+      O1.set(v1.x, v1.y > 6.7 ? (v1.y - 6.7) * .9 : 0, v1.z - .42); O1.addScaledVector(t1, -O1.dot(t1)).normalize(); S1.crossVectors(O1, t1);
+      const q = Math.max(0, (u - u0) / (1 - u0)), an = ph + dir * turns * 6.283 * q ** 1.15, w = amp * Math.min(1, q * 3.2) * (1 + .25 * q);
+      R1.copy(S1).multiplyScalar(Math.cos(an) * 1.1).addScaledVector(O1, Math.sin(an) * .38);   // волна, сплюснутая к голове
+      const sp = 1 - .45 * Math.min(1, q * 2), lift = fuzz ? oy * Math.sin(Math.PI * Math.min(1, w0 * 1.3 + .1)) + .014 * Math.sin(u * 23 + ph) * w0 : oy;
+      v1.addScaledVector(R1, w).addScaledVector(S1, ox * sp * (1 - (wisp ? 0 : .75) * face) + .010 * Math.sin(u * 17 + ph)).addScaledVector(O1, lift + .035 * face * (tw / COPY) * (1 - q));
+      Q.push(v1.clone()); RR.push(R1.clone().multiplyScalar(Math.min(1, q * 3))); OO.push(O1.clone());
     }
     const base = LP.length / 3;
     for (let i = 0; i <= seg; i++) {
-      const u = i / seg; H1.subVectors(Q[Math.min(seg, i + 1)], Q[Math.max(0, i - 1)]).normalize();
-      O1.copy(TT[i]); O1.x -= H0.x; O1.z -= H0.z; O1.y = TT[i].y > 6.9 ? TT[i].y - H0.y : 0; O1.normalize();
-      const mixr = comb ? 0 : Math.min(1, Math.max(0, (u - .05) / .2)); R1.copy(O1).multiplyScalar(1 - mixr).addScaledVector(RR[i], mixr); R1.addScaledVector(H1, -R1.dot(H1)).normalize();
-      S1.crossVectors(R1, H1).normalize();
-      const wd = wid * (comb ? Math.sin(Math.PI * Math.min(.92, .12 + u * .8)) : Math.min(1, .55 + u * 2) * (1 - .8 * Math.max(0, (u - .72) / .28) ** 1.5));
+      const w0 = i / seg, u = at(w0); H1.subVectors(Q[Math.min(seg, i + 1)], Q[Math.max(0, i - 1)]).normalize();
+      N1.copy(OO[i]).addScaledVector(RR[i], .42); N1.addScaledVector(H1, -N1.dot(H1)).normalize(); S1.crossVectors(N1, H1).normalize();
+      const wd = wid * (fuzz ? 1 : (1 + .35 * (1 - Math.min(1, u * 3))) * Math.min(1, .45 + u * 14) * (1 - .85 * Math.max(0, (w0 - .78) / .22) ** 1.4));
+      const deep = Math.min(1, u * 3), tipl = Math.max(0, (u - .72) / .28), ao = fuzz ? .85 : 1 - deep * (.55 * (1 - lay) ** 1.2) * (1 - .6 * tipl) - .30 * deep * (1 - RR[i].dot(OO[i])) * (1 - .4 * tipl);
       for (const e of [-1, 1]) {
-        const p = Q[i]; LP.push(p.x + S1.x * wd * e, p.y + S1.y * wd * e, p.z + S1.z * wd * e);
-        N1.copy(R1).multiplyScalar(.9).addScaledVector(O1, .35).addScaledVector(S1, e * .6).normalize(); LN.push(N1.x, N1.y, N1.z);
-        LR.push(k0, (e + 1) / 2, comb ? u * .25 : u); LA.push(comb ? .75 : Math.min(1, .5 + vol * 1.5) * (1 - mixr * .72 * (1 - Math.min(1, Math.max(0, (RR[i].dot(O1) + .55) / 1.2)))), 0); LT.push(H1.x, H1.y, H1.z);
+        const p = Q[i]; LP.push(p.x + S1.x * wd * e, p.y + S1.y * wd * e, p.z + S1.z * wd * e); LN.push(N1.x, N1.y, N1.z);
+        LR.push(fuzz ? -1 - k0 : k0, (e + 1) / 2, u); LA.push(Math.max(.1, ao), wd); LT.push(H1.x, H1.y, H1.z);
       }
       if (i < seg) { const q = base + i * 2; LI.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
     }
   }
   const lgeo = new THREE.BufferGeometry(), f32 = (a, n) => new THREE.Float32BufferAttribute(a, n);
   lgeo.setAttribute('position', f32(LP, 3)); lgeo.setAttribute('normal', f32(LN, 3)); lgeo.setAttribute('rest', f32(LR, 3)); lgeo.setAttribute('aux', f32(LA, 2)); lgeo.setAttribute('tang', f32(LT, 3)); lgeo.setIndex(LI);
-  G.userData.hair = add(lgeo, patch(phys({ color: 0xffffff, roughness: .75, specularIntensity: .25, side: THREE.DoubleSide, alphaTest: .5, alphaToCoverage: true }), { hair: true,
-    color: `float kd=h1(r.x),kc=h1(r.x+77.);float vv=r.y+.05*sin(r.z*9.+kd*6.);
-      float px=fwidth(r.y),far=smoothstep(.09,.34,px);float st=n1(vv*4.6+kd*31.)*.6+n1(vv*10.+kd*57.+r.z*2.)*.4;st=mix(st,.55,far*.8);float ao=mix(vAux.x,.7,far*.55);
-      float cen=1.-abs(r.y*2.-1.);diffuseColor.a=smoothstep(0.,.45,cen*1.7+(st-.5)*(1.+.6*r.z)-.1*r.z);diffuseColor.a=mix(diffuseColor.a,1.,far);
-      vec3 hr=mix(${v3(new THREE.Color(0x23160f))},${v3(new THREE.Color(0x452e20))},smoothstep(0.,.45,r.z+.25*kc-.1));hr=mix(hr,${v3(new THREE.Color(0x5f412d))},smoothstep(.45,1.,r.z)*(.35+.5*kc));
-      float fq=clamp(1.35-fwidth(r.y*17.)*1.1,0.,1.);float fine=mix(.5,n1(r.y*17.+kd*91.+.4*n1(r.z*24.)),fq);hr=mix(hr,vec3(dot(hr,vec3(.4,.4,.2))),.2);diffuseColor.rgb=hr*(.5+.7*st+.55*(fine-.35))*(.16+1.2*ao);`,
-    spec: `{vec3 L=normalize(vec3(-.55,.6,.62)),V=normalize(vViewPosition),T=normalize(vTan),Hh=normalize(L+V);float td=dot(T,Hh);float s0=sqrt(max(0.,1.-td*td));
-      float kk=pow(s0,46.)*.05;totalEmissiveRadiance+=vec3(1.,.74,.54)*kk*(.4+1.2*fine)*vAux.x*vAux.x*smoothstep(.1,.8,dot(normal,L)+.15)*(.3+n1(r.y*7.+r.x*9.));}` }));
+  G.userData.hair = add(lgeo, patch(new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, alphaTest: .5, alphaToCoverage: true }), { hair: true,
+    color: `float kd=h1(r.x),kc=h1(r.x+77.);float px=fwidth(r.y);float vv=r.y+.10*sin(r.z*11.+kd*6.);
+      float fq=clamp(1.5-px*9.,0.,1.),gq=clamp(1.4-px*3.,0.,1.);
+      float fine=mix(.5,n1(vv*13.+kd*91.+.6*n1(r.z*20.+kd*9.)),fq),wide=mix(.5,n1(vv*5.+kd*37.),gq);
+      float cen=1.-abs(r.y*2.-1.),tip=smoothstep(.8,1.,r.z);
+      diffuseColor.a=r.x<0.?1.:mix(1.,smoothstep(0.,.5,cen*2.1+(fine-.45)*(1.2+.8*tip)-.25*tip-smoothstep(.045,0.,r.z)*(.3+2.6*n1(r.y*19.+kd*53.))),gq);
+      vec3 hr=mix(${v3(new THREE.Color(0x241a14))},${v3(new THREE.Color(0x3b291d))},smoothstep(.08,.5,r.z+.12*kc));hr=mix(hr,${v3(new THREE.Color(0x6b4c37))},smoothstep(.45,1.,r.z+.2*kc-.1)*.75);
+      hr=mix(hr,vec3(dot(hr,vec3(.35,.45,.2))),.14);diffuseColor.rgb=hr*(.86+.28*kd)*(.55+.55*fine+.35*wide)*(.12+1.15*vAux.x*vAux.x);`,
+    spec: `{totalEmissiveRadiance+=diffuseColor.rgb*(.42+.22*normal.y);vec3 L=normalize(vec3(-.45,.75,.6)),V=normalize(vViewPosition),T=normalize(vTan+normal*(.28*(fine-.5)));float td=dot(T,normalize(L+V)),s0=sqrt(max(0.,1.-td*td));
+      totalEmissiveRadiance+=vec3(1.,.72,.5)*(pow(s0,60.)*.15+pow(s0,14.)*.035)*(.25+1.5*fine*fine)*vAux.x*vAux.x*smoothstep(-.1,.8,dot(normal,L));}` }));
   // глаза
   G.userData.eyes = [];
   for (const [x, y, z, r, zf] of M.eyes) {
@@ -272,7 +285,7 @@ function figure() {
   const lg = geom(unpack(M.lash)); add(lg, patch(phys({ color: 0x2a1710, roughness: .9, side: THREE.DoubleSide }), {
     cut: `vec2 q=vec2(abs(r.x)-.286,r.y-6.836);float up=step(0.,q.y);float a=atan(q.y,q.x);
       float len=clamp((length(q*vec2(.62,1.))-.075)/.075,0.,1.);
-      if(n1(a*mix(34.,26.,up)+len*2.*sign(q.x))<mix(1.2,.2+1.0*len,up))discard;` }), false);
+      if(n1(a*mix(34.,26.,up)+len*2.*sign(q.x))<mix(1.2,.2+1.0*len,up)||len>1.-.75*uBlink)discard;` }), false);
   return G;
 }
 
@@ -352,6 +365,7 @@ function studio(renderer) {
 
 export function start(canvas, still) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: !!still, powerPreference: 'high-performance' });
+  const gl = renderer.getContext();
   renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, .3, 120), body = figure();
@@ -423,6 +437,8 @@ export function start(canvas, still) {
     for (const f of [fogB, fogF]) { const u = f.material.uniforms; u.a.value = day; u.dy.value = day; u.cx.value = portrait ? .5 : .5 + k.ox; u.b.value = f === fogF ? burst : 0; u.x.value = p * 1.6; u.s.value = time; u.ar.value = W / H; }
     const sig = body.rotation.y + vh * 7 + T.y; if (Math.abs(sig - (frame.sig ?? 1e9)) > .004 || !((frame.n = (frame.n || 0) + 1) % 5)) { renderer.shadowMap.needsUpdate = true; frame.sig = sig; }
     renderer.render(scene, cam);
+    // сглаженные края прядей пишут в холст прозрачность, и сквозь них видна страница: возвращаем холсту непрозрачность
+    gl.colorMask(false, false, false, true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.colorMask(true, true, true, true);
   }
   return { size, frame, at };
 }
