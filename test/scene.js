@@ -6,12 +6,13 @@ const COLORS = { skin: 0xe0ae93, cloth: 0x3f251c, trim: 0xf2e6d6, hair: 0x4a2a1a
 
 // at: доля скролла, y/z: куда смотрит камера, h/w: сколько фигуры в кадре, yaw: поворот
 const KEYS = [
-  { at: 0.00, y: 6.62, z: 0.60, h: 3.70, w: 2.30, yaw: -18, pitch: 0,  ox: .19,  oy: -.02 }, // лицо
-  { at: 0.14, y: 6.72, z: 0.80, h: 2.75, w: 1.95, yaw: 8,   pitch: 0,  ox: .19,  oy: -.02 }, // ближе
-  { at: 0.34, y: 4.30, z: 0.00, h: 9.00, w: 4.60, yaw: 90,  pitch: -2, ox: 0,    oy: .17 }, // бок
-  { at: 0.55, y: 3.60, z: 0.00, h: 10.2, w: 4.90, yaw: 142, pitch: -4, ox: .19,  oy: .19 }, // облёт
-  { at: 0.78, y: 3.10, z: 0.00, h: 10.6, w: 5.20, yaw: 180, pitch: -4, ox: .21,  oy: .23 }, // спина
-  { at: 1.00, y: 1.90, z: 0.00, h: 7.40, w: 3.90, yaw: 236, pitch: -2, ox: .19,  oy: .10 }, // приближение
+  // pt, pb: какая часть фигуры видна на телефоне (верх и низ); tp, bp: доли экрана под текстом сверху и снизу
+  { at: 0.00, y: 6.62, z: 0.60, h: 3.70, w: 2.30, yaw: -18, pitch: 0,  ox: .19, oy: -.02, pt: 8.45, pb: 5.30, tp: .23, bp: .20 }, // лицо
+  { at: 0.14, y: 6.72, z: 0.80, h: 2.75, w: 1.95, yaw: 8,   pitch: 0,  ox: .19, oy: -.02, pt: 8.35, pb: 5.60, tp: .22, bp: .22 }, // ближе
+  { at: 0.34, y: 4.30, z: 0.00, h: 9.00, w: 4.60, yaw: 90,  pitch: -2, ox: 0,   oy: .17,  pt: 8.35, pb: -1.5, tp: .12, bp: .17 }, // бок
+  { at: 0.55, y: 3.60, z: 0.00, h: 10.2, w: 4.90, yaw: 142, pitch: -4, ox: .19, oy: .19,  pt: 8.35, pb: -1.9, tp: .12, bp: .17 }, // облёт
+  { at: 0.78, y: 3.10, z: 0.00, h: 10.6, w: 5.20, yaw: 180, pitch: -4, ox: .21, oy: .23,  pt: 8.35, pb: -1.9, tp: .12, bp: .20 }, // спина
+  { at: 1.00, y: 1.90, z: 0.00, h: 7.40, w: 3.90, yaw: 236, pitch: -2, ox: .19, oy: .10,  pt: 6.30, pb: -1.7, tp: .11, bp: .31 }, // приближение
 ];
 
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -177,7 +178,7 @@ function figure() {
     height: `H=.0006*n3(r*75.);`,
   }));
   // форма
-  add(geom(trim(smooth(smooth(unpack(M.cloth))))), patch(phys({ color: COLORS.cloth, roughness: .7, sheen: .6, sheenRoughness: .45, sheenColor: 0xb07a60, side: THREE.DoubleSide }), {
+  add(geom(trim(smooth(smooth(unpack(M.cloth))))), patch(phys({ color: COLORS.cloth, roughness: .74, sheen: .22, sheenRoughness: .45, sheenColor: 0xb07a60, side: THREE.DoubleSide }), {
     cut: CLOTH_CUT,
     color: `float seam=smoothstep(.012,.0,abs(lf-.62+.16*smoothstep(.9,.0,abs(r.x))))*step(0.,lf);
       float bandz=step(0.,lf)*step(lf,.46)+step(0.,bf)*step(r.y,3.2);
@@ -195,7 +196,7 @@ function figure() {
     p.setXYZ(i, p.getX(i) + nrm.getX(i) * t, p.getY(i) + nrm.getY(i) * t, p.getZ(i) + nrm.getZ(i) * t);
   }
   cg.computeVertexNormals();
-  const hairM = o => phys({ color: COLORS.hair, roughness: .46, sheen: .6, sheenRoughness: .35, sheenColor: 0xc07a48, ...o });
+  const hairM = o => phys({ color: COLORS.hair, roughness: .58, sheen: .18, sheenRoughness: .4, sheenColor: 0xc07a48, ...o });
   const capMesh = add(cg, patch(hairM({}), {
     cut: `float an=r.z*1.5+.25*abs(r.x);float hf=hairF(r);float fine=n1(an*40.);if(hf<.015+.012*fine)discard;`,
     color: `float s1=n1(an*30.+2.*n1(r.z*2.)),s2=n1(an*84.);diffuseColor.rgb*=(.6+.5*s1+.35*s2)*.55;`,
@@ -203,13 +204,13 @@ function figure() {
   }));
   capMesh.customDepthMaterial = depth(`if(hairF(r)<.03)discard;`);
   // длинные кудри: каждая прядь — спираль вокруг своей линии
-  const lk = M.locks, lp = new Int16Array(bytes(lk.p).buffer), small = innerWidth < 700, SEG = small ? 42 : 56, RAD = small ? 3 : 4, COPY = 2, LP = [], LR = [], LA = [], LI = [];
+  const lk = M.locks, lp = new Int16Array(bytes(lk.p).buffer), small = innerWidth < 700, SEG = small ? 72 : 84, RAD = small ? 3 : 4, COPY = 2, LP = [], LR = [], LA = [], LI = [];
   const v1 = new THREE.Vector3(), t1 = new THREE.Vector3(), a1 = new THREE.Vector3(), b1 = new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1);
   for (let k0 = 0; k0 < lk.m * COPY; k0++) {
     const k = k0 % lk.m;
     const pts = []; for (let i = 0; i < lk.n; i++) { const o = (k * lk.n + i) * 3; pts.push(new THREE.Vector3(lp[o] / 3200, lp[o + 1] / 3200, lp[o + 2] / 3200)); }
     const c = new THREE.CatmullRomCurve3(pts), h = x => { const q = Math.sin((k0 + 1) * x) * 43758.5453; return q - Math.floor(q); };
-    const ph = h(12.9) * 6.283, turns = 5.2 + h(78.2) * 2.6, dir = h(3.7) > .5 ? 1 : -1, amp = .035 + .075 * h(9.1), rad = .019 + .02 * h(5.3), line = [];
+    const ph = h(12.9) * 6.283, turns = 4 + h(78.2) * 2.2, dir = h(3.7) > .5 ? 1 : -1, amp = .035 + .075 * h(9.1), rad = .02 + .02 * h(5.3), line = [];
     for (let i = 0; i <= SEG; i++) {
       const u = i / SEG; c.getPoint(u, v1); c.getTangent(u, t1); a1.crossVectors(t1, up).normalize(); b1.crossVectors(t1, a1);
       const w = amp * Math.min(1, .15 + u * 2.6) * (1 + .5 * u), an = ph + dir * turns * 6.283 * u ** .92;
@@ -271,7 +272,7 @@ const ball = (mat, line) => { const g = G(new THREE.Mesh(new THREE.SphereGeometr
   // fx, fy: место в кадре; s: размер; d: глубина; v: скорость; m: место на телефоне
   return [
     { o: bell(rubber, lime), fx: .43, fy: -.17, s: .12, d: -1.2, v: .9, r: [.5, .4, .5], m: .35 },
-    { o: kettle(cream), fx: -.37, fy: .04, s: .095, d: -.7, v: 1.25, r: [.2, .8, -.25], m: -.37 },
+    { o: kettle(cream), fx: -.37, fy: .04, s: .095, d: -.7, v: 1.05, r: [.2, .8, -.25], m: -.37 },
     { o: ball(lime, dark), fx: -.09, fy: .14, s: .055, d: -1.5, v: .6, r: [1, .3, 0], m: -.33 },
     { o: plate(dark, steel), fx: .44, fy: .27, s: .08, d: -1.4, v: 1.1, r: [1.1, .2, .5], m: .37 },
     { o: ball(cream, rubber), fx: .30, fy: -.66, s: .05, d: -1, v: 1.5, r: [.4, 1.3, 0], m: .3 },
@@ -315,7 +316,7 @@ export function start(canvas, still) {
   const rimR = new THREE.DirectionalLight(0xffd2a8, 3.2), rimL = new THREE.DirectionalLight(0xeaf6df, 2.8);
   for (const l of [key, rimR, rimL]) scene.add(l, l.target);
   const tan = Math.tan(cam.fov * Math.PI / 360), T = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  const pos = KEYS.map(k => k.at), names = ['y', 'z', 'h', 'w', 'yaw', 'pitch', 'ox', 'oy', 'up'];
+  const pos = KEYS.map(k => k.at), names = ['y', 'z', 'h', 'w', 'yaw', 'pitch', 'ox', 'oy', 'up', 'pt', 'pb', 'tp', 'bp'];
   // монотонная кубическая интерполяция: камера не останавливается между ключами
   const curve = names.map(n => {
     const v = KEYS.map(k => n === 'h' || n === 'w' ? Math.log(k[n]) : k[n] || 0), d = [], m = [];
@@ -335,12 +336,18 @@ export function start(canvas, still) {
   function frame(k, mx = 0, my = 0, time = 0) {
     const p = k.p ?? 0, day = ss(.17, .27, p) * (1 - ss(.88, .96, p)), burst = Math.max(Math.exp(-(((p - .215) / .03) ** 2)), .8 * Math.exp(-(((p - .915) / .022) ** 2)));
     U.uScan.value = k.scan ?? (p < .4 ? 9.5 : 6.2 - 6.4 * ss(.42, .97, p)); scene.environmentIntensity = .78 + .3 * day;
-    const portrait = W / H < 1, vh = Math.max(k.h * (portrait ? 1 : 1), k.w / (W / H)), dist = vh / 2 / tan;
+    const portrait = W / H < 1;
+    let vh = Math.max(k.h, k.w / (W / H)), sh = k.oy;
+    if (portrait && k.pt !== undefined) { // фигура вписана в место между меню и текстом
+      const room = 1 - k.tp - k.bp; vh = (k.pt - k.pb) / room;
+      sh = .5 - (k.tp + room / 2) - ((k.pt + k.pb) / 2 - k.y) / vh;
+    }
+    const dist = vh / 2 / tan;
     body.rotation.y = (k.yaw + mx * 5) * Math.PI / 180;
     T.set(0, k.y, k.z).applyAxisAngle(UP, body.rotation.y);
     const pt = (k.pitch + my * 3) * Math.PI / 180;
     cam.position.set(T.x, T.y - Math.sin(pt) * dist, T.z + Math.cos(pt) * dist); cam.lookAt(T);
-    const sx = portrait ? 0 : -k.ox * W, sy = (portrait ? k.oy : k.up) * H; cam.setViewOffset(W, H, sx, sy, W, H);
+    const sx = portrait ? 0 : -k.ox * W, sy = (portrait ? sh : k.up) * H; cam.setViewOffset(W, H, sx, sy, W, H);
     key.position.set(T.x - 7, T.y + 7, T.z + 8); key.target.position.copy(T);
     rimR.position.set(T.x + 9, T.y + 3, T.z - 7); rimR.target.position.copy(T);
     rimL.position.set(T.x - 8, T.y + 2, T.z - 9); rimL.target.position.copy(T);
@@ -350,8 +357,8 @@ export function start(canvas, still) {
     for (const [i, it] of items.entries()) {
       const fy = ((it.fy + p * it.v + .85) % 1.7 + 1.7) % 1.7 - .85, z = it.d * vh * .5, per = 1 - z / dist;
       it.o.visible = !k.solo; const fx = portrait ? it.m : it.fx;
-      it.o.position.set(T.x + (fx * vw + (portrait ? 0 : -k.ox * vw)) * per - mx * vh * .02 * (i % 3 + 1), T.y - fy * vh * per + (portrait ? -k.oy * vh : 0) * per + Math.sin(time * .5 + i * 1.7) * vh * .012, T.z + z);
-      it.o.scale.setScalar(it.s * vh * (portrait ? .62 : 1) * per); it.o.rotation.set(it.r[0] + time * .05 + p * 1.6, it.r[1] + time * .07 + p * 2.4, it.r[2]);
+      it.o.position.set(T.x + (fx * vw + (portrait ? 0 : -k.ox * vw)) * per - mx * vh * .02 * (i % 3 + 1), T.y - fy * vh * per + (portrait ? -sh * vh : 0) * per + Math.sin(time * .5 + i * 1.7) * vh * .012, T.z + z);
+      it.o.scale.setScalar(it.s * vh * (portrait ? .5 : 1) * per); it.o.rotation.set(it.r[0] + time * .05 + p * 1.6, it.r[1] + time * .07 + p * 2.4, it.r[2]);
     }
     for (const f of [fogB, fogF]) { const u = f.material.uniforms; f.visible = !k.solo; u.a.value = day; u.b.value = f === fogF ? burst : 0; u.x.value = p * 1.6; u.s.value = time; u.ar.value = W / H; }
     renderer.render(scene, cam);
