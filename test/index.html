@@ -36,9 +36,9 @@ header .go{display:flex;align-items:center;gap:12px;font-weight:500}
 #film{height:800vh;background:var(--deep);color:var(--white)}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--deep)}
 .day{position:absolute;inset:0;opacity:0;background:linear-gradient(#aeb4ac,#c9cec6 46%,#dfe3dc)}
-.stage canvas,.stage>img{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas,.stage img{position:absolute;inset:0;width:100%;height:100%}
 .stage canvas{opacity:0;transition:opacity 1.2s}.stage.on canvas{opacity:1}
-.stage>img{object-fit:contain;object-position:70% 100%;opacity:0}.stage.flat>img{opacity:1}
+.stage img{object-fit:cover;object-position:50% 50%;opacity:0}.stage.flat img{opacity:1}
 .cap{position:absolute;z-index:2;opacity:0;visibility:hidden;will-change:opacity,filter,transform}
 .hero{inset:clamp(96px,14vh,140px) clamp(16px,2.2vw,32px) clamp(24px,4vh,40px);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}.hero a{pointer-events:auto}
 .hero h1,.end .big{font-size:clamp(40px,5.5vw,88px);line-height:1.02;letter-spacing:-.05em;font-weight:500}.hero h1{max-width:7em}.hero .btn{margin-top:30px}
@@ -70,7 +70,7 @@ header .go{display:flex;align-items:center;gap:12px;font-weight:500}
 <a class="go" href="#zayavka">Записаться <i class="ar" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></i></a></div></header>
 <main>
 <section id="film" aria-label="Знакомство, направления и тарифы"><div class="stage" id="stage"><div class="day" id="day"></div>
-<img src="img/poster.webp" alt=""><canvas id="scene" role="img" aria-label="3D-модель Юли: камера облетает её от лица к виду со спины"></canvas>
+<picture><source media="(max-aspect-ratio:1/1)" srcset="img/pm.webp"><img src="img/pd.webp" alt=""></picture><canvas id="scene" role="img" aria-label="3D-модель Юли: камера облетает её от лица к виду со спины"></canvas>
 <div class="cap hero" data-a="-1" data-b=".18" style="opacity:1;visibility:visible"><h1>Тело, которое ты хочешь</h1><div class="foot"><p>Я Юля, персональный фитнес-тренер. Силовые тренировки с акцентом на ягодицы: дома или в зале.</p><a class="btn" href="#tarify">Смотреть тарифы <i class="ar" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></i></a></div></div>
 <div class="cap duo" data-a=".26" data-b=".43"><div class="glass-c"><h2>Тренируйся самостоятельно</h2><p>В своём темпе, по готовым тренировкам или личному плану.</p><a href="#tarify" data-t="club">Закрытый канал <span>990 ₽</span></a><a href="#tarify" data-t="plan">Личный план <span>2 900 ₽</span></a></div>
 <div class="glass-c"><h2>Тренируйся со мной</h2><p>Я вижу, как ты двигаешься, и поправляю технику.</p><a href="#tarify" data-t="live">Онлайн-занятие <span>1 500 ₽</span></a><a href="#tarify" data-t="coach">Персональное ведение <span>6 500 ₽</span></a></div></div>
