@@ -11,11 +11,23 @@ def tgt(n,k):
         if l[0]=='#' or not l.strip():continue
         a=l.split();V[int(a[0])]+=k*np.array([float(x) for x in a[1:4]])
 M='macrodetails/'
-for r,k in(('caucasian',.55),('african',.25),('asian',.2)):tgt(M+r+'-female-young',k)
+for r,k in(('caucasian',.92),('african',.04),('asian',.04)):tgt(M+r+'-female-young',k)
 tgt(M+'universal-female-young-maxmuscle-averageweight',.62)
 tgt(M+'universal-female-young-averagemuscle-averageweight',.38)
 tgt(M+'proportions/female-young-maxmuscle-averageweight-idealproportions',.8)
-tgt('buttocks/buttocks-volume-incr',.35)
+tgt('buttocks/buttocks-volume-incr',1.0)
+import os
+for n,k in(('measure/measure-hips-circ-incr',.24),('measure/measure-thigh-circ-incr',.26),('measure/measure-calf-circ-incr',.12),('measure/measure-waist-circ-decr',.20)):
+    tgt(n,k)
+rest0=V.copy()  # координаты до правок лица: по ним рисуются брови, губы и линия волос
+# черты лица: мягкий овал, полные губы, прямой нос, миндалевидные глаза
+for n,k in(('head/head-oval',.55),('head/head-round',.10),('head/head-fat-incr',.10),('chin/chin-width-decr',.25),('chin/chin-prominent-decr',.15),('cheek/l-cheek-inner-incr',.1),('cheek/r-cheek-inner-incr',.1),
+ ('mouth/mouth-upperlip-volume-incr',.55),('mouth/mouth-lowerlip-volume-incr',.45),('mouth/mouth-upperlip-height-incr',.40),('mouth/mouth-lowerlip-height-incr',.35),('mouth/mouth-scale-horiz-decr',.22),('mouth/mouth-cupidsbow-incr',.25),
+ ('nose/nose-scale-horiz-decr',.18),('nose/nose-hump-decr',.25),('nose/nose-point-up',.12),('nose/nose-nostrils-width-decr',.2),('nose/nose-scale-vert-decr',.08),
+ ('forehead/forehead-scale-vert-incr',.18),('eyebrows/eyebrows-trans-down',.15),
+ *[(f'eyes/{s}-eye-{t}',k) for s in 'lr' for t,k in(('height2-decr',.12),('corner2-up',.15),('scale-incr',.05))],
+ *[(f'cheek/{s}-cheek-{t}',k) for s in 'lr' for t,k in(('volume-incr',.22),('bones-decr',.15))]):
+    tgt(n,k)
 rest=V.copy()
 sk=json.load(open(D+'rigs/default.mhskel'))['bones'];J=json.load(open(D+'rigs/default.mhskel'))['joints']
 W=json.load(open(D+'rigs/default_weights.mhw'))['weights']
@@ -69,6 +81,7 @@ def sub(faces,n=1,extra=None):
     A=A[u];Q=[[int(m[i]) for i in q] for q in Q]
     for _ in range(n):A,q=cc(A,Q);Q=q.tolist()
     q=np.array(Q);T=np.concatenate([q[:,:3],q[:,[0,2,3]]]);return A,T
+rest=rest0
 body,bT=sub(F['body']);ti,tT=sub(F['helper-tights'])
 np.savez('raw.npz',body=body,bT=bT,ti=ti,tT=tT,**{k.replace('-','_'):sub(F[k])[0] for k in('helper-l-eye','helper-r-eye')})
 la,lT=sub(F['helper-l-eyelashes-1']+F['helper-l-eyelashes-2']+F['helper-r-eyelashes-1']+F['helper-r-eyelashes-2'],0)
@@ -80,10 +93,9 @@ def ss(a,b,x):
 def garment(p):
     x,y,z=np.abs(p[:,0]),p[:,1],p[:,2]
     leg=np.minimum(1.95-y,y+7.0)
-    k=np.clip((y-3.6)/1.2,0,1)
-    xb=.12+.78*k**1.2;xs=np.where(z<.2,xb,.92)
-    strap=np.minimum(.2-np.abs(x-xs),y-3.3)
-    band=np.minimum(y-2.95,np.where(z<.2,3.55,4.0+.25*np.clip(x-.2,0,1)**1.0)-y)
+    xs=np.where(z<.2,.80,.90)
+    strap=np.minimum(.055-np.abs(x-xs),y-3.3)
+    band=np.minimum(y-2.95,np.where(z<.2,3.72,3.95+.32*np.clip(x-.1,0,1))-y)
     bra=np.maximum(np.minimum(strap,y-2.95),band)
     return leg,bra
 def adj(fs,n):
@@ -106,7 +118,7 @@ VT=VT+tm.vertex_normals*.025
 tq=[q for q in tf if ga[q].max()>-.35]
 bq=[q for q in bf if ga[q].min()<.12]
 # inner mouth etc. are fine; drop nothing else
-EY=[(rest[np.unique(F[k])].min(0),rest[np.unique(F[k])].max(0)) for k in('helper-l-eye','helper-r-eye')]
+EY=[(V[np.unique(F[k])].min(0),V[np.unique(F[k])].max(0)) for k in('helper-l-eye','helper-r-eye')]
 print('eyes',EY)
 occ=trimesh.util.concatenate([trimesh.Trimesh(V,np.concatenate([np.array(bf)[:,:3],np.array(bf)[:,[0,2,3]]]),process=False)])
 rng=np.random.default_rng(1);d=rng.normal(size=(96,3));d/=np.linalg.norm(d,axis=1)[:,None]
@@ -130,11 +142,32 @@ out=dict(body=pack(V,bq),cloth=pack(VT,tq),head=pack(V,hq))
 lq=[q if len(q)==4 else q+[q[2]] for k in F if 'lashes' in k for q in F[k]]
 out['lash']=pack(V,lq)
 out['eyes']=[[*((a+b)/2).round(4),round(float((b-a)[0]/2),4),round(float(b[2]),4)] for a,b in EY]
-# back profile for braid
-bk=[]
-for yy in np.arange(7.6,1.5,-.2):
-    l,_,_=occ.ray.intersects_location([[0.02,yy,-9]],[[0,0,1.]],multiple_hits=False);bk.append([round(float(yy),2),round(float(l[0][2]),3)])
-out['back']=bk;print(bk)
+# long curly hair: locks fall from the scalp and slide over the body
+from scipy.spatial import cKDTree
+sb=body[:,:3];sm=trimesh.Trimesh(sb,bT,process=False);sn=np.array(sm.vertex_normals);ok=sb[:,1]>1;tree=cKDTree(sb[ok]);sbo,sno=sb[ok],sn[ok]
+def hf(p):
+    y,z=p[:,1],p[:,2]
+    yh=5.95+.45*ss(-.25,.2,z)+.2*ss(.2,.6,z)+.45*ss(.6,.78,z)+.4*ss(.78,1.2,z)
+    return np.minimum(y-yh,(np.hypot((z-.41)/.21,(y-6.66)/.3)-1)*.2)
+rs_=body[:,3:6];cand=np.where((hf(rs_)>.05)&(rs_[:,1]>6.3)&(np.abs(sb[:,0])<.95)&(np.einsum('ij,ij->i',sn,sb-np.array([0,6.9,.35]))>.2))[0]
+sel=[cand[np.argmax(sb[cand,1])]];dm=np.full(len(cand),9.)
+for _ in range(249):
+    dm=np.minimum(dm,np.linalg.norm(sb[cand]-sb[sel[-1]],axis=1));sel.append(cand[dm.argmax()])
+sel=np.array(sel);rg=np.random.default_rng(4);p=sb[sel]+sn[sel]*.03;n=sn[sel];m=len(sel)
+sx=np.where(p[:,0]>=0,1,-1);front=ss(.0,.62,p[:,2])
+d=n*.55+np.stack([sx*(.12+.88*front)+rg.normal(size=m)*.35*(1-front),.12*np.ones(m),-.25-.25*front],1);d/=np.linalg.norm(d,axis=1)[:,None]
+L=3.55+rg.uniform(-.55,.45,m)-.5*front;N=40;st=(L/N)[:,None];layer=rg.uniform(.10,.34,m)*ss(6.0,7.6,p[:,1])+.09
+P_=[p.copy()];zm=rg.uniform(.2,.62,m)
+for i in range(N):
+    d=d*.86+np.array([0,-.2,0])+rg.normal(size=(m,3))*.03;d/=np.linalg.norm(d,axis=1)[:,None];p=p+d*st
+    for _ in range(3):
+        _,j=tree.query(p);dist=np.einsum('ij,ij->i',p-sbo[j],sno[j]);need=layer*min(1,.25+i/8)-dist;h=need>0;p[h]+=sno[j][h]*need[h,None]*.8
+        face=(p[:,2]>.25)&(p[:,1]<7.3)&(p[:,1]>5.6)&(np.abs(p[:,0])<.76);p[face,0]+=(sx*.76-p[:,0])[face]*.6
+        fz=(p[:,1]<7.45)&(p[:,1]>5.3)&(p[:,2]>zm);p[fz,2]+=(zm-p[:,2])[fz]*.35
+    d=(p-P_[-1]);d/=np.linalg.norm(d,axis=1)[:,None];P_.append(p.copy())
+C=np.stack(P_,1);C[:,2:-1]=(C[:,1:-2]+2*C[:,2:-1]+C[:,3:])/4
+C=C[:,::2];print('locks',C.shape,C.reshape(-1,3).min(0),C.reshape(-1,3).max(0))
+out['locks']=dict(m=m,n=C.shape[1],p=base64.b64encode((C*3200).round().astype('<i2').tobytes()).decode())
 open('mesh.js','w').write('window.MESH='+json.dumps(out,separators=(',',':'))+';\n');import os;print(os.path.getsize('mesh.js'))
 import view,cv2
 def shade(P_,Q,**k):
