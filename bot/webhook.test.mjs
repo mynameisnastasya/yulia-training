@@ -34,7 +34,7 @@ for(const plan of ['club','plan','live','coach'])for(let v=0;v<3;v++)for(let g=0
  const markup=typeof r.json.reply_markup==='string'?JSON.parse(r.json.reply_markup):r.json.reply_markup;
  assert(markup.inline_keyboard[0][0].copy_text.text.length<=256);
 }
-for(const p of ['/','/cards/club.jpg','/assets/studio-2.jpg','/site.js','/style.css','/fonts/onest-cyrillic-wght-normal.woff2'])assert.equal((await worker.fetch(new Request(origin+p),env,{})).status,200);
+for(const p of ['/','/cards/club.jpg','/img/yulia.webp','/config.js','/scene.js','/mesh.js','/vendor/three.module.min.js','/fonts/onest-cyrillic-wght-normal.woff2'])assert.equal((await worker.fetch(new Request(origin+p),env,{})).status,200);
 for(const p of ['/.token','/worker/index.js','/.openai/hosting.json','/server/index.js','/handler.mjs','/flow.mjs'])assert.equal((await worker.fetch(new Request(origin+p),env,{})).status,404);
 globalThis.fetch=async()=>{throw Error('Offline')};
 assert.equal((await (await test({message})).json()).method,'sendPhoto');

@@ -40,8 +40,9 @@ function addFiles(root, folder, allowed) {
     if (allowed.test(file)) add(root, folder + '/' + file);
   }
 }
-for (const name of ['index.html', 'style.css', 'site.js', 'mark.svg']) add(site, name);
-addFiles(site, 'assets', /^[a-z0-9][a-z0-9_-]*\.(?:webp|jpe?g|png|avif)$/i);
+for (const name of ['index.html', 'config.js', 'scene.js', 'mesh.js', 'film.js']) add(site, name);
+addFiles(site, 'img', /^[a-z0-9][a-z0-9_-]*\.(?:webp|jpe?g|png|avif|svg)$/i);
+addFiles(site, 'vendor', /^[a-z0-9][a-z0-9_.-]*\.js$/i);
 addFiles(site, 'fonts', /^[a-z0-9][a-z0-9_-]*(?:\.woff2|-OFL\.txt)$/i);
 addFiles(here, 'cards', /^[a-z0-9][a-z0-9_-]*\.jpg$/i);
 
