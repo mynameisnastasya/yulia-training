@@ -30,14 +30,16 @@ async function scrub(canvas, clips, pick) {
   const ctx = canvas.getContext('2d');
   let W = 1, H = 1, active = 0, now = 0, drawn = '';
   const list = clips.map(c => ({ ...c, url: pick(c), video: null, busy: false, want: 0 }));
+  const zoom = p => { if (W / H > .62) return 1; const x = Math.min(1, Math.max(0, (p - .04) / .4)); return 1 + .35 * (1 - x * x * (3 - 2 * x)); };
   const paint = () => {
     const v = list[active].video; if (!v || v.readyState < 2) return;
-    const id = [active, v.currentTime, W, H].join(); if (id === drawn) return; drawn = id; // кадр уже на экране, телефон не греем
+    const id = [active, v.currentTime, W, H, zoom(now).toFixed(4)].join(); if (id === drawn) return; drawn = id; // кадр уже на экране, телефон не греем
     const k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
-    ctx.drawImage(v, (W - w) / 2, W < H ? 0 : (H - h) / 2, w, h); // на вертикальном экране держим верх, чтобы заголовок не закрывал лицо
+    // телефон: сначала крупно, потом камера отъезжает и облетает. На вертикальном экране держим верх кадра
+    const z = zoom(now); ctx.drawImage(v, W / 2 - w * z / 2, W < H ? -(z - 1) * H * .463 : (H - h) / 2, w * z, h * z);
   };
   const seek = c => {
-    const v = c.video; if (!v || c.busy) return;
+    const v = c.video; if (!v) return; if (c.busy) return paint();
     if (Math.abs(v.currentTime - c.want) < .01) return paint();
     c.busy = true; v.currentTime = c.want;
   };
