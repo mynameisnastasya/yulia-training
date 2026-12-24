@@ -16,7 +16,7 @@ DESC='Юля собирает силовые тренировки на ягод�
 # дом и зал: обложка показывает инвентарь, поэтому тренировку никто не изображает
 LES=[('home','d1','Мостик на коврике',25,'Коврик и резинка','Можно с нуля'),
  ('home','d2','Болгарские у дивана',30,'Диван','Не для первого раза'),
- ('home','d3','Румынка с тем, что есть',30,'Гантели или бутылки с водой','Можно с нуля'),
+ ('home','d3','Румынка с тем, что есть',30,'Гантели или бутылки с водой','Можно с нуля'),
  ('gym','z1','Болгарские выпады',40,'Скамья и гантели','Не для первого раза'),
  ('gym','z2','Ягодичный мост',40,'Скамья и штанга','Не для первого раза'),
  ('gym','z3','Румынская тяга',40,'Гантели','Можно с нуля')]
@@ -39,7 +39,7 @@ off=lambda t,p,d:{"@type":"Offer","name":t,"price":p,"priceCurrency":"RUB","desc
 LD=[{"@context":"https://schema.org","@type":"Service","name":"Закрытый канал с тренировками на ягодицы","description":DESC,"provider":{"@type":"Person","name":"Юля","sameAs":["https://t.me/pshlnht"]},
  "offers":[{**off("Закрытый канал на 30 дней",990,"Тренировки в записи, план на неделю и разборы техники"),"availability":"https://schema.org/"+("InStock" if LIVE else "PreOrder")},{**off("Закрытый канал на 90 дней",2490,"Тренировки в записи, план на неделю и разборы техники"),"availability":"https://schema.org/"+("InStock" if LIVE else "PreOrder")},off("Созвон",1990,"60 минут один на один"),off("Ведение",8900,"4 недели: личный план и разбор видео")]},
  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":strip(a).strip()}} for q,a in FAQ]}]
-def lesson(w,i,t,m,g,l):return f'''<article class="les" data-w="{w}" data-id="{i}"><figure><img src="img/{i}.webp?v=VER" width="1040" height="1291" loading="lazy" alt=""></figure><h3>{t}</h3><p>{g}. {l}<span class="o">, {m}&nbsp;минут</span></p></article>'''
+def lesson(w,i,t,m,g,l):return f'''<article class="les" data-w="{w}" data-id="{i}"><figure><img src="img/{i}.webp?v=VER" width="1040" height="1291" loading="lazy" alt=""></figure><div class="lt"><h3>{t}</h3><p>{g}. {l}<span class="o">, {m}&nbsp;минут</span></p></div></article>'''
 css=open('style.css').read();js=open('app.js').read()
 page=f'''<!DOCTYPE html>
 <html lang="ru" class="soon"><head><meta charset="utf-8">
@@ -61,7 +61,7 @@ page=f'''<!DOCTYPE html>
 <main>
 <section id="film" aria-label="Знакомство"><div class="stage" id="stage"><div class="day" id="day"></div>
 <picture><source media="(max-aspect-ratio:1/1)" srcset="img/pm.webp?v=VER"><img src="img/pd.webp?v=VER" alt="" fetchpriority="high"></picture><canvas id="scene" role="img" aria-label="Юля стоит в зале со светящимися арками, камера облетает её по кругу"></canvas>
-<div class="cap hero" data-a="-1" data-b=".2" style="opacity:1;visibility:visible"><h1>Качай <br>ягодицы <br>со&nbsp;мной</h1>
+<div class="cap hero" data-a="-1" data-b=".2" style="opacity:1;visibility:visible"><h1><span class="ln"><span>Качай </span></span><span class="ln"><span>ягодицы </span></span><span class="ln"><span>со&nbsp;мной</span></span></h1>
 <div class="foot"><p>{v('Силовые тренировки в&nbsp;записи и&nbsp;план на&nbsp;каждую неделю. Для дома и&nbsp;для зала.','Готовлю закрытый канал: силовые тренировки в&nbsp;записи и&nbsp;план на&nbsp;неделю. Для дома и&nbsp;для зала.')}</p><div class="cta"><a class="btn main" href="#zayavka" data-f="club">{GO}</a><p class="note">{v(C['club30']+' за&nbsp;30&nbsp;дней. <br>В первые 7 дней верну всё.','Будет стоить '+C['club30']+' за&nbsp;30&nbsp;дней. <br>Сейчас платить не надо.')}</p></div></div><small class="ai">Ролик сделан нейросетью по моим фото</small></div>
 <div class="cap line l2" data-a=".25" data-b=".52"><p class="big">48 упражнений в&nbsp;сохранёнках. И&nbsp;что сегодня делать?</p></div>
 <div class="cap line ink l3" data-a=".6" data-b="2"><p class="big">{v('План на&nbsp;неделю уже есть. Включай видео.','План на&nbsp;неделю напишу я. Ты включаешь видео.')}</p><a class="btn main" href="#zayavka" data-f="club">{GO}</a></div>
@@ -118,5 +118,5 @@ page=f'''<!DOCTYPE html>
 {js}
 </body></html>
 '''
-VER='15'
+VER='16'
 open('index.html','w').write(page.replace('VER',VER));print(len(page))

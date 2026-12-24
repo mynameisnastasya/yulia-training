@@ -69,15 +69,16 @@ const prog=()=>{const r=film.getBoundingClientRect();return Math.min(1,Math.max(
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 // Подписи подъезжают снизу и уходят вверх, резкие в любой момент
 const F=(x,n=1)=>x.toFixed(n);
-function text(p){for(const c of caps){const i=ss(c.a,c.a+.035,p),o=1-ss(c.b-.03,c.b,p),v=i*o,st=c.el.style;st.opacity=v;st.visibility=v>.01?'visible':'hidden';st.transform=calm||v>.999||v<=.01?'none':`translate3d(0,${F((1-i)*28-(1-o)*28)}px,0)`}
+function text(p){for(const c of caps){if(c.fx){const i=Math.min(1,Math.max(0,(p-c.a)/.1)),q=Math.min(1,Math.max(0,(p-c.b+.07)/.07)),v=Math.min(1,i*5,(1-q)*2.5),st=c.el.style;c.fx(i,q);st.transform='none';st.opacity=v;st.visibility=v>.01?'visible':'hidden';continue}
+ const i=ss(c.a,c.a+.035,p),o=1-ss(c.b-.03,c.b,p),v=i*o,st=c.el.style;st.opacity=v;st.visibility=v>.01?'visible':'hidden';st.transform=calm||v>.999||v<=.01?'none':`translate3d(0,${F((1-i)*28-(1-o)*28)}px,0)`}
  const end=film.getBoundingClientRect().bottom;head.classList.toggle('lit',p>.56);head.classList.toggle('solid',end<innerHeight-1);document.getElementById('circle')?.classList.toggle('off',p>.2)}
-let cur=prog(),mx=0,my=0,tx=0,ty=0,scene,dirty=true,raf=0,last=0,time=0,shown;
+const soft=document.documentElement.classList;let cur=prog(),mx=0,my=0,tx=0,ty=0,scene,dirty=true,raf=0,last=0,time=0,shown;
 // если телефон не успевает, картинка становится чуть проще, а движение остаётся плавным
 let level=0,sum=0,cnt=0;const pace=[1,.76,.58];
 function watch(dt){if(level>1)return;sum+=Math.min(dt,.25);if(++cnt<50&&(cnt<8||sum<1.5))return;const slow=sum/cnt>.027;sum=cnt=0;if(slow){level++;lw=0;size()}}
 function tick(now=0){raf=0;const raw=(now-last)/1000||.016,dt=Math.min(.05,raw);last=now;let p=prog();
  if(calm)p=stops.reduce((a,b)=>Math.abs(b-p)<Math.abs(a-p)?b:a);
- cur=calm||Math.abs(p-cur)>.6?p:cur+(p-cur)*(1-Math.exp(-dt*4.6));if(Math.abs(p-cur)<.00005)cur=p;
+ cur=calm||Math.abs(p-cur)>.6?p:cur+(p-cur)*(1-Math.exp(-dt*(soft.contains('lenis')?11:4.6)));if(Math.abs(p-cur)<.00005)cur=p;
  text(calm?prog():cur);
  const f=1-Math.exp(-dt*3);mx+=(tx-mx)*f;my+=(ty-my)*f;time+=dt;
  const seen=film.getBoundingClientRect().bottom>0;
@@ -88,15 +89,8 @@ let lw=0,lh=0;function size(){const w=stage.clientWidth,h=stage.clientHeight;if(
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',size);
 if(!calm&&matchMedia('(hover:hover)').matches)stage.addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;ask()});
 text(cur);
-// разделы под пролётом: k идёт от 0 до 1, пока блок поднимается по экрану
-if(!calm){
- const fx=[],on=(q,from,to,step=0)=>document.querySelectorAll(q).forEach((el,n)=>fx.push({el,box:step?el.parentElement:el.matches('h2')?el.parentElement:el,from:from-step*n,to:to-step*n,k:-1}));
- on('.ph2',1,-1);on('#yulia h2',1,.1);
- let q=0;const run=()=>{q=0;const h=innerHeight,m=new Map();for(const f of fx){if(!m.has(f.box))m.set(f.box,f.box.getBoundingClientRect().top/h)}
-  for(const f of fx){const k=Math.round(Math.min(1,Math.max(0,(f.from-m.get(f.box))/(f.from-f.to)))*500)/500;if(k!==f.k){f.k=k;f.el.style.setProperty('--k',k)}}};
- const go=()=>{q||=requestAnimationFrame(run)};addEventListener('scroll',go,{passive:true});addEventListener('resize',go);run();
- // лента канала: сообщения приходят по одному
- const feed=document.querySelector('.feed'),io=new IntersectionObserver(l=>{if(l[0].isIntersecting){io.disconnect();[...feed.children].forEach((e,n)=>e.animate([{opacity:0,transform:'translateY(16px) scale(.94)'},{opacity:1,transform:'none'}],{duration:420,delay:n*170,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}},{threshold:.15});io.observe(feed)}
+// движение разделов живёт в motion.js и не задерживает первый экран
+if(!calm)import('./motion.js?v=VER').then(m=>m.start({caps})).then(ask).catch(console.warn);
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 try{
  const hero=(window.SITE.hero||[]).filter(c=>c.src);
