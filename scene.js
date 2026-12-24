@@ -6,22 +6,21 @@ const COLORS = { skin: 0xe0ae93, cloth: 0x3f251c, trim: 0xf2e6d6, hair: 0x4a2a1a
 
 // at: доля скролла, y/z: куда смотрит камера, h/w: сколько фигуры в кадре, yaw: поворот, fov: угол объектива
 const KEYS = [
-  // pt, pb: какая часть фигуры видна на телефоне (верх и низ); tp, bp: доли экрана под текстом сверху и снизу
-  { at: 0.00, y: 0.80, z: 0.00, h: 19.6, w: 8.00, yaw: -20, pitch: 2,  ox: .19, oy: 0,    pt: 8.60, pb: -5.0, tp: .285, bp: .21, fov: 38 }, // зал, Юля в полный рост
-  { at: 0.05, y: 1.50, z: 0.00, h: 17.6, w: 7.40, yaw: -16, pitch: 2,  ox: .19, oy: 0,    pt: 8.60, pb: -4.4, tp: .275, bp: .22, fov: 37 }, // камера трогается
-  { at: 0.17, y: 6.25, z: 0.45, h: 5.20, w: 3.30, yaw: -10, pitch: 0,  ox: .19, oy: -.02, pt: 8.45, pb: 4.10, tp: .13, bp: .29, fov: 24 }, // подлетели к лицу
-  { at: 0.36, y: 4.55, z: 0.00, h: 10.2, w: 4.80, yaw: 90,  pitch: 0,  ox: 0,   oy: .15,  pt: 8.45, pb: -1.6, tp: .12, bp: .17, fov: 30 }, // бок
-  { at: 0.57, y: 4.10, z: 0.00, h: 11.0, w: 5.00, yaw: 142, pitch: 0,  ox: .19, oy: .17,  pt: 8.45, pb: -2.0, tp: .12, bp: .17, fov: 31 }, // облёт
-  { at: 0.79, y: 3.95, z: 0.00, h: 11.6, w: 5.30, yaw: 180, pitch: 0,  ox: .21, oy: .21,  pt: 8.45, pb: -1.9, tp: .12, bp: .29, fov: 31 }, // спина
-  { at: 1.00, y: 1.90, z: 0.00, h: 7.60, w: 3.90, yaw: 236, pitch: 2,  ox: .19, oy: .10,  pt: 6.40, pb: -1.7, tp: .11, bp: .31, fov: 26 }, // приближение
+  // fov и fm: угол камеры на компьютере и на телефоне
+  // pt, pb: какая часть кадра по высоте занята на телефоне (верх и низ); tp, bp: доли экрана под текстом сверху и снизу
+  { at: 0.00, y: 0.80, z: 0.00, h: 19.6, w: 8.00, yaw: -20, pitch: 2,  ox: .19, oy: 0,    pt: 8.60, pb: -8.9, tp: .285, bp: .335, fov: 38, fm: 58 }, // 1. зал, Юля в полный рост
+  { at: 0.07, y: 1.20, z: 0.00, h: 19.0, w: 8.00, yaw: -18, pitch: 2,  ox: .19, oy: 0,    pt: 8.60, pb: -8.9, tp: .285, bp: .335, fov: 38, fm: 58 },
+  { at: 0.33, y: 4.20, z: 0.00, h: 40.0, w: 18.0, yaw: 5,   pitch: 3,  ox: .12, oy: -.04, pt: 25.0, pb: -11., tp: .08, bp: .27, fov: 50, fm: 66 }, // 2. отлетели под арки, Юля вдали
+  { at: 0.64, y: 2.00, z: 0.00, h: 16.6, w: 6.60, yaw: 90,  pitch: 0,  ox: .17, oy: 0,    pt: 8.50, pb: -8.9, tp: .14, bp: .32, fov: 32, fm: 50 }, // 3. бок
+  { at: 0.92, y: 1.60, z: 0.00, h: 22.0, w: 9.00, yaw: 186, pitch: 2,  ox: .19, oy: 0,    pt: 8.90, pb: -9.2, tp: .14, bp: .32, fov: 40, fm: 58 }, // 4. со спины, полный рост, светло
+  { at: 1.00, y: 1.80, z: 0.00, h: 23.5, w: 9.40, yaw: 189, pitch: 2,  ox: .19, oy: 0,    pt: 9.20, pb: -9.4, tp: .14, bp: .32, fov: 42, fm: 58 },
 ];
 // огромные слова за спиной. Черта в слове: место, где стоит Юля. p: кадр, под который подогнан размер, a и b: когда слово видно
 // m и d: телефон и компьютер. w, h: ширина и высота в долях экрана, y: середина по высоте, gap: просвет для фигуры
 const WORDS = [
-  { t: 'Ю|ЛЯ',  p: 0,   a: -1,  b: .13, r: 26, night: 1, m: { w: 1.00, h: .15, y: .345, gap: .13 }, d: { w: .58, h: .40, y: .34, gap: .24 } },
-  { t: 'СИ|ЛА', p: .36, a: .27, b: .47, r: 24, m: { w: 1.00, h: .20, y: .28, gap: .27 }, d: { w: .84, h: .42, y: .33, gap: .19 } },
-  { t: 'ПЛ|АН', p: .57, a: .45, b: .69, r: 24, m: { w: 1.00, h: .20, y: .28, gap: .32 }, d: { w: .62, h: .36, y: .32, gap: .27 } },
-  { t: 'ТЕ|ЛО', p: .79, a: .68, b: .92, r: 24, m: { w: 1.00, h: .20, y: .26, gap: .30 }, d: { w: .62, h: .36, y: .31, gap: .25 } },
+  { t: 'Ю|ЛЯ',  p: 0,   a: -1,  b: .15, r: 26, night: 1, m: { w: .95, h: .13, y: .375, gap: .13 }, d: { w: .58, h: .40, y: .34, gap: .24 } },
+  { t: 'СИ|ЛА', p: .64, a: .52, b: .77, r: 24, m: { w: .95, h: .18, y: .27, gap: .22 }, d: { w: .60, h: .40, y: .35, gap: .22 } },
+  { t: 'ТЕ|МП', p: .92, a: .82, b: 2,   r: 26, m: { w: .95, h: .17, y: .27, gap: .17 }, d: { w: .60, h: .40, y: .34, gap: .20 } },
 ];
 const FLOOR = -8.38;
 
@@ -333,14 +332,9 @@ const ball = (mat, line) => { const g = G(new THREE.Mesh(new THREE.SphereGeometr
   };
   // fx, fy: место в кадре; s: размер; d: глубина; v: скорость; m: место на телефоне
   return [
-    { o: bell(rubber, lime), fx: .43, fy: .06, s: .11, d: -1.2, v: .9, r: [.5, .4, .5], m: .37 },
-    { o: peach(), fx: -.36, fy: .05, s: .095, d: -.7, v: 1.05, r: [.25, .5, -.2], m: -.36 },
-    { o: ball(lime, dark), fx: -.09, fy: .16, s: .045, d: -1.5, v: .6, r: [1, .3, 0], m: -.33 },
-    { o: plate(dark, steel), fx: .45, fy: .37, s: .075, d: -1.4, v: 1.1, r: [1.1, .2, .5], m: .39 },
-    { o: kettle(cream), fx: .32, fy: .75, s: .06, d: -1, v: 1.5, r: [.1, .9, -.2], m: .34 },
-    { o: bell(cream, dark), fx: -.33, fy: -.72, s: .07, d: -1.7, v: .8, r: [-.3, .7, -.6], m: -.36 },
-    { o: peach(), fx: .40, fy: .62, s: .045, d: -1.6, v: .5, r: [-.2, 2.2, .3], m: .36 },
-    { o: ball(cream, rubber), fx: -.44, fy: .50, s: .035, d: -1.8, v: .7, r: [.4, 1.3, 0], m: -.42 },
+    { o: bell(rubber, lime), fx: .43, fy: -.07, fd: .06, s: .11, d: -1.2, v: .9, r: [.5, .4, .5], m: .37 },
+    { o: peach(), fx: -.07, fy: .05, fd: .20, s: .095, d: -.7, v: 1.05, r: [.25, .5, -.2], m: -.36 },
+    { o: peach(), fx: .42, fy: .52, s: .05, d: -1.6, v: .55, r: [-.2, 2.2, .3], m: .38 },
   ];
 }
 // туман: два экранных слоя, за фигурой и перед ней
@@ -492,7 +486,7 @@ export function start(canvas, still) {
   const rimR = new THREE.DirectionalLight(0xffd2a8, 3.2), rimL = new THREE.DirectionalLight(0xeaf6df, 2.8);
   for (const l of [key, rimR, rimL]) scene.add(l, l.target);
   const T = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-  const pos = KEYS.map(k => k.at), names = ['y', 'z', 'h', 'w', 'yaw', 'pitch', 'ox', 'oy', 'up', 'pt', 'pb', 'tp', 'bp', 'fov'];
+  const pos = KEYS.map(k => k.at), names = ['y', 'z', 'h', 'w', 'yaw', 'pitch', 'ox', 'oy', 'up', 'pt', 'pb', 'tp', 'bp', 'fov', 'fm'];
   // монотонная кубическая интерполяция: камера не останавливается между ключами
   const curve = names.map(n => {
     const v = KEYS.map(k => n === 'h' || n === 'w' ? Math.log(k[n]) : k[n] || 0), d = [], m = [];
@@ -511,7 +505,7 @@ export function start(canvas, still) {
   const view = k => {
     const portrait = W / H < 1 && k.pt !== undefined; let vh = Math.max(k.h, k.w / (W / H)), sh = k.oy;
     if (portrait) { const room = 1 - k.tp - k.bp; vh = (k.pt - k.pb) / room; sh = .5 - (k.tp + room / 2) - ((k.pt + k.pb) / 2 - k.y) / vh; }
-    return { portrait: W / H < 1, vh, sh, dist: vh / 2 / Math.tan((k.fov || 22) * Math.PI / 360) };
+    const fov = portrait && k.fm || k.fov || 22; return { portrait: W / H < 1, vh, sh, fov, dist: vh / 2 / Math.tan(fov * Math.PI / 360) };
   };
   function size(w, h, dpr) {
     W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; HU.res.value.set(w * dpr, h * dpr);
@@ -537,13 +531,13 @@ export function start(canvas, still) {
     for (const e of eyes) { e.rotation.set(-gaze.y, gaze.x, 0); }
   }
   function frame(k, mx = 0, my = 0, time = 0) {
-    const p = k.p ?? 0, day = ss(.21, .30, p) * (1 - ss(.89, .96, p)), burst = 0;
+    const p = k.p ?? 0, day = ss(.42, .60, p), burst = 0;
     scene.environmentIntensity = .62 + .2 * day; key.intensity = 2.7 + .5 * day;
-    const { portrait, vh, sh, dist } = view(k); if (cam.fov !== (k.fov || 22)) { cam.fov = k.fov || 22; }
+    const { portrait, vh, sh, dist, fov } = view(k); cam.fov = fov;
     body.rotation.y = (k.yaw + mx * 5 + (time ? Math.sin(time * .42) * 1.1 : 0)) * Math.PI / 180;
     alive(k, time); const far = vh > 8;
     room.rotation.y = (k.yaw + mx * 3) * Math.PI / 180; room.visible = !k.solo;
-    HU.dy.value = day; HU.nf.value = 17 + 34 * ss(.86, .97, p); HU.cx.value = portrait ? .5 : .5 + k.ox; HU.ar.value = W / H; HU.tm.value = time;
+    HU.dy.value = day; HU.nf.value = (portrait ? 24 : 17) + 32 * ss(.22, .34, p) * (1 - ss(.56, .64, p)); HU.cx.value = portrait ? .5 : .5 + k.ox; HU.ar.value = W / H; HU.tm.value = time;
     for (const { w, o, hub, u } of type) { hub.rotation.y = (w.yaw - room.rotation.y) * (portrait ? .78 : .5); const i = ss(w.a, w.a + .06, p), e = ss(w.b - .06, w.b, p); u.o.value = i * (1 - e); o.visible = u.o.value > .004; u.k.value = w.a < 0 ? 0 : 1 - i; if (w.night) u.c.value.setRGB(.79, .957, .561); else u.c.value.setRGB(.60, .80, .36); } if (body.userData.hair.castShadow !== far) { body.userData.hair.castShadow = body.userData.cap.castShadow = far; frame.sig = 1e9; }
     T.set(0, k.y, k.z).applyAxisAngle(UP, body.rotation.y);
     const pt = (k.pitch + my * 3) * Math.PI / 180;
@@ -556,7 +550,7 @@ export function start(canvas, still) {
     c.left = c.bottom = -e; c.right = c.top = e; c.near = 1; c.far = 30; c.updateProjectionMatrix();
     const vw = vh * W / H;
     for (const [i, it] of items.entries()) {
-      const fy = ((it.fy + p * it.v + .85) % 1.7 + 1.7) % 1.7 - .85, z = it.d * vh * .5, per = 1 - z / dist;
+      const fy = (((portrait ? it.fy : it.fd ?? it.fy) + p * it.v + .85) % 1.7 + 1.7) % 1.7 - .85, z = it.d * vh * .5, per = 1 - z / dist;
       it.o.visible = !k.solo; const fx = portrait ? it.m : it.fx;
       it.o.position.set(T.x + (fx * vw + (portrait ? 0 : -k.ox * vw)) * per - mx * vh * .02 * (i % 3 + 1), T.y - fy * vh * per + (portrait ? -sh * vh : 0) * per + Math.sin(time * .5 + i * 1.7) * vh * .012, T.z + z);
       const size = it.s * vh * (portrait ? .5 : 1) * per; const low = FLOOR + size * 1.15; if (it.o.position.y < low) { it.o.position.y = low; if (portrait || it.fx < 0) it.o.visible = false; } it.o.scale.setScalar(size); it.o.rotation.set(it.r[0] + time * .05 + p * 1.6, it.r[1] + time * .07 + p * 2.4, it.r[2]);
