@@ -118,5 +118,5 @@ page=f'''<!DOCTYPE html>
 {js}
 </body></html>
 '''
-VER='16'
+VER='17'
 open('index.html','w').write(page.replace('VER',VER));print(len(page))
