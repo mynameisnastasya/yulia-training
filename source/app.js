@@ -95,7 +95,7 @@ text(cur);
 // разделы под пролётом: k идёт от 0 до 1, пока блок поднимается по экрану
 if(!calm){
  const fx=[],on=(q,from,to,step=0)=>document.querySelectorAll(q).forEach((el,n)=>fx.push({el,box:step?el.parentElement:el.matches('.fly')?el.parentElement:el,from:from-step*n,to:to-step*n,k:-1}));
- on('.bell',1,-.5);on('.les',1,.25);on('.ph',.92,.30);on('.ph2',1,-1);on('.steps li',.92,.55);on('footer .logo i',.98,.74,.05);on('.peach4',1,.55);
+ on('.bell',1,-.5);on('.les',1,.25);on('.arch',.95,.35);on('.snap',.85,.30);on('.ph2',1,-1);on('.steps li',.92,.55);on('footer .logo i',.98,.74,.05);on('.peach4',1,.55);
  let q=0;const run=()=>{q=0;const h=innerHeight,m=new Map();for(const f of fx){if(!m.has(f.box))m.set(f.box,f.box.getBoundingClientRect().top/h)}
   for(const f of fx){const k=Math.round(Math.min(1,Math.max(0,(f.from-m.get(f.box))/(f.from-f.to)))*500)/500;if(k!==f.k){f.k=k;f.el.style.setProperty('--k',k)}}};
  const go=()=>{q||=requestAnimationFrame(run)};addEventListener('scroll',go,{passive:true});addEventListener('resize',go);run();
@@ -104,8 +104,9 @@ if(!calm){
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 try{
  const hero=(window.SITE.hero||[]).filter(c=>c.src);
- if(hero.length){const m=await import('./film.js?v=VER');scene=await m.start(stage,cv,hero);if(hero[0].from===undefined)stage.classList.add('vid')}
- else if(!navigator.connection?.saveData){ // сначала текст и фото, потом 3D
+ if(navigator.connection?.saveData);
+ else if(hero.length){const m=await import('./film.js?v=VER');scene=await m.start(stage,cv,hero);stage.classList.add(hero[0].from===undefined?'vid':'d3')}
+ else{ // сначала текст и фото, потом 3D
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,60)));
   const [m]=await Promise.all([import('./scene.js?v=VER'),load('mesh.js?v=VER')]);scene=m.start(cv);stage.classList.add('d3')}
  if(scene){size();stage.classList.add('on');cv.addEventListener('webglcontextrestored',()=>{dirty=true;ask()})}

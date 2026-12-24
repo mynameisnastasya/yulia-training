@@ -2,6 +2,7 @@
 # v(открыт, готовится): две версии фразы. Какая видна, решает поле open в config.js
 import json
 AR='<i class="ar" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></i>'
+OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 X='target="_blank" rel="noopener"'
 v=lambda o,n,t='span':f'<{t} class="o">{o}</{t}><{t} class="n">{n}</{t}>'
 n=lambda k,d:f'<span data-v="{k}">{d}</span>'
@@ -44,9 +45,8 @@ css=open('style.css').read();js=open('app.js').read()
 page=f'''<!DOCTYPE html>
 <html lang="ru" class="soon"><head><meta charset="utf-8">
 <title>Юля: тренировки на ягодицы в закрытом канале</title>
-<meta name="claude:search" content="Сайт фитнес-тренера: закрытый канал с видео тренировок на ягодицы. При прокрутке камера летит по 3D-залу под светящимися арками вокруг модели тренера, за спиной огромные слова ЮЛЯ, СИЛА, ТЕМП. Дальше обложки уроков для дома и зала, пример ленты канала, бесплатные разборы, цены, вопросы и заявка, которая сама собирает сообщение. Scroll storytelling, 3D, лендинг.">
 <meta name="description" content="{DESC}">
-<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Включай видео и качай ягодицы со мной"><meta property="og:description" content="{DESC}"><meta property="og:image" content="https://mynameisnastasya.github.io/yulia-training/test/img/share.jpg?v=VER"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mynameisnastasya.github.io/yulia-training/"><meta property="og:url" content="https://mynameisnastasya.github.io/yulia-training/"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:title" content="Включай видео и качай ягодицы со мной"><meta property="og:description" content="{DESC}"><meta property="og:image" content="https://mynameisnastasya.github.io/yulia-training/img/share.jpg?v=VER"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#101f13"><link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/unbounded-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -61,9 +61,9 @@ page=f'''<!DOCTYPE html>
 <div class="act"><a class="go" href="#zayavka" data-f="club">{GO} {AR}</a><button id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Меню"><i></i><i></i></button></div></div></header>
 <main>
 <section id="film" aria-label="Знакомство"><div class="stage" id="stage"><div class="day" id="day"></div>
-<picture><source media="(max-aspect-ratio:1/1)" srcset="img/pm.webp?v=VER"><img src="img/pd.webp?v=VER" alt="" fetchpriority="high"></picture><canvas id="scene" role="img" aria-label="Зал со светящимися арками, камера облетает 3D-модель Юли"></canvas>
+<picture><source media="(max-aspect-ratio:1/1)" srcset="img/pm.webp?v=VER"><img src="img/pd.webp?v=VER" alt="" fetchpriority="high"></picture><canvas id="scene" role="img" aria-label="Юля стоит в зале со светящимися арками, камера облетает её по кругу"></canvas>
 <div class="cap hero" data-a="-1" data-b=".17" data-m="fly" style="opacity:1;visibility:visible"><h1>Включай видео и&nbsp;качай ягодицы со&nbsp;мной</h1>
-<div class="foot"><p>{v('Я Юля. В закрытом канале мои силовые тренировки в записи, для дома и для зала.','Я Юля. Готовлю закрытый канал: силовые тренировки в записи, для дома и для зала.')}</p><div class="cta"><a class="btn main" href="#zayavka" data-f="club">{GO} {AR}</a><a class="try" href="#proba"><span class="notrial">Сначала посмотреть разбор техники</span><span class="hastrial" hidden>Сначала попробовать</span></a></div><p class="note">{C['club30']} за 30 дней, {WHERE}</p><small class="is3d">На экране 3D-модель, скоро здесь буду я</small></div></div>
+<div class="foot"><p>{v('Я Юля. В закрытом канале мои силовые тренировки в записи, для дома и для зала.','Я Юля. Готовлю закрытый канал: силовые тренировки в записи, для дома и для зала.')}</p><div class="cta"><a class="btn main" href="#zayavka" data-f="club">{GO} {AR}</a><a class="try" href="#proba"><span class="notrial">Сначала посмотреть разбор техники</span><span class="hastrial" hidden>Сначала попробовать</span></a></div><p class="note">{v(C['club30']+' за 30 дней. В первые 7 дней верну всё.',C['club30']+' за 30 дней. Сейчас платить не надо.')}</p><small class="ai">Ролик сделан нейросетью по моим фото</small></div></div>
 <div class="cap line l2" data-a=".23" data-b=".47" data-m="fly"><p class="big">В&nbsp;сохранёнках 48&nbsp;упражнений. А&nbsp;сегодня-то что делать?</p></div>
 <div class="cap line ink l3" data-a=".545" data-b=".79" data-m="rise"><p class="big">Вот это. Выбираешь дом или зал и&nbsp;включаешь.</p></div>
 <div class="cap line ink l4" data-a=".855" data-b="2" data-m="rise"><p class="big">Дошла. Включила. Сделала.</p><a class="btn main" href="#zayavka" data-f="club">{GO} {AR}</a></div>
@@ -72,7 +72,7 @@ page=f'''<!DOCTYPE html>
 <section id="vnutri" class="s" data-show="home"><img class="fly bell" src="img/bell.webp?v=VER" width="394" height="368" alt="" loading="lazy"><div class="in"><div class="two"><h2>{v('Открываешь и&nbsp;сразу видишь, что делать','Вот что готовлю к&nbsp;открытию')}</h2><div><p>{v('Под каждым видео написано','Под каждым видео напишу')}, сколько подходов, что взять и как сделать проще.</p>
 <div class="seg" id="where" role="radiogroup" aria-label="Где занимаешься"><label><input type="radio" name="w" value="home" checked><span>Дома</span></label><label><input type="radio" name="w" value="gym"><span>В зале</span></label></div></div></div>
 <div class="row" id="lessons">{''.join(lesson(*l) for l in LES)}</div>
-<div class="inside"><div class="phone" aria-label="Пример ленты канала"><div class="top"><img src="img/yulia.webp" alt="" width="42" height="42" loading="lazy"><div><b>Закрытый канал Юли</b><small>{v('так выглядит неделя, пример','так будет выглядеть неделя, пример')}</small></div></div>
+<div class="inside"><div class="phone" aria-label="Пример ленты канала"><div class="top"><img src="img/face.webp" alt="" width="42" height="42" loading="lazy"><div><b>Закрытый канал Юли</b><small>{v('так выглядит неделя, пример','так будет выглядеть неделя, пример')}</small></div></div>
 <div class="pin"><b>Начни здесь</b><span>Как выбрать первую тренировку</span></div>
 <div class="feed"><em>Понедельник</em><div class="msg"><b>План на неделю</b>Вторник: болгарские. Четверг: мостик. Суббота: румынка. Дома или в зале, выбирай. Пропустила? Ничего не догоняем.</div>
 <em>Вторник</em><div class="msg pic" data-w="home"><img src="img/d2.webp?v=VER" width="640" height="800" loading="lazy" alt=""><p><b>Болгарские у дивана</b>Диван и свой вес, три подхода. Тяжело? Сделай два.</p></div><div class="msg pic" data-w="gym"><img src="img/z1.webp?v=VER" width="640" height="800" loading="lazy" alt=""><p><b>Болгарские выпады</b>Скамья, гантели, три подхода. Тяжело? Сделай два.</p></div>
@@ -83,24 +83,26 @@ page=f'''<!DOCTYPE html>
 <p class="notrial">Три разбора из моего открытого канала. Денег и&nbsp;почты не&nbsp;прошу.</p><p class="hastrial" hidden>Одна тренировка целиком, прямо тут. Денег и&nbsp;почты не&nbsp;прошу.</p>
 <div class="posts notrial">{''.join(f'<a href="https://t.me/pshlnht/{i}" data-goal="proba" {X}><b>{t}</b><span>{m}</span>{AR}</a>' for i,t,m in POSTS)}</div>
 <p class="fine notrial">Откроются в Telegram. <span data-if="both">Не грузится? Тогда закрытый канал лучше брать в MAX.</span></p>
-<p class="honest"><span class="notrial">Отзывов здесь пока нет, а&nbsp;сочинять их я не стану. Посмотри и&nbsp;реши сама.</span><span class="hastrial" hidden>Отзывов здесь пока нет, а&nbsp;сочинять их я не стану. Сделай пробную и&nbsp;реши сама.</span></p></div>
+<p class="honest"><span class="notrial">Не знаешь, сойдёмся ли? Посмотри один разбор. Если объясняю понятно, приходи в&nbsp;канал.</span><span class="hastrial" hidden>Не знаешь, сойдёмся ли? Сделай пробную. Понравится, приходи в&nbsp;канал.</span></p></div>
 <figure class="ph2 notrial"><img src="img/training.webp" width="900" height="1125" loading="lazy" alt="Юля делает упражнение с гантелью на скамье"></figure><div class="player hastrial" id="player" hidden></div></div></section>
 
-<section id="yulia" class="s peach"><div class="in me"><figure class="ph"><img src="img/yulia.webp" width="900" height="1125" loading="lazy" alt="Юля в тренажёрном зале"></figure><div><h2>Привет, я&nbsp;Юля</h2>
+<section id="yulia" class="s peach"><div class="in me"><div class="who"><figure class="arch"><img src="img/face.webp" width="998" height="1180" loading="lazy" alt="Портрет Юли: тёмные кудрявые волосы, спокойный взгляд в камеру"></figure><figure class="snap"><img src="img/yulia.webp" width="900" height="1125" loading="lazy" alt="Юля снимает себя в зеркале тренажёрного зала"></figure></div><div><h2>Привет, я&nbsp;Юля</h2>
 <blockquote>Залу я как-то поставила 8&nbsp;из&nbsp;10. Минус два балла за то, что там не было тренажёра для ягодичного мостика.</blockquote>
 <p>Идеальной недели у меня тоже не бывает. Бывают дни, когда я уже молодец, потому что дошла до зала. Поэтому в канале всё просто: открыла, выбрала, сделала.</p><p data-v="about" hidden></p></div></div></section>
 
 <section id="tarify" class="s dark"><div class="in"><div class="two"><h2>Сколько стоит</h2><p class="n">Канал ещё не открыт. Рассказываю, каким он будет.</p></div>
 <div class="tar"><article class="club" id="t-club"><figure><img src="img/z9.webp?v=VER" width="1120" height="630" loading="lazy" alt=""></figure><h3>Закрытый канал</h3><p>Занимаешься сама, но придумывать тренировку не хочешь.</p>
 <div class="seg" id="term" role="radiogroup" aria-label="Срок"><label><input type="radio" name="t" value="club30" checked><span>30 дней</span></label><label><input type="radio" name="t" value="club90"><span>90 дней</span></label></div>
-<div class="cost"><b data-t="club30">{C['club30']}</b><b data-t="club90" hidden>{C['club90']}</b><small data-t="club30">за 30 дней</small><small data-t="club90" hidden>выходит 830 ₽ за 30 дней. Если ты у меня впервые, начни с 30.</small></div>
-<ul><li>{v('Все тренировки сразу, новая '+n('every','каждую неделю'),'Все тренировки сразу, потом новые')}</li><li>План на неделю и разборы техники</li><li>Ответы на вопросы по воскресеньям</li></ul>
+<div class="cost"><b data-t="club30">{C['club30']}</b><b data-t="club90" hidden>{C['club90']}</b><small data-t="club30">за 30 дней, это 33 ₽ в день</small><small data-t="club90" hidden>за 90 дней, на 480 ₽ дешевле, чем три раза по 30. Если ты у меня впервые, начни с 30.</small></div>
+<ul><li>{v('Все тренировки сразу, новая '+n('every','каждую неделю'),'Все тренировки сразу, потом новые')}</li><li>План на неделю и разборы техники</li><li>Ответы на вопросы по воскресеньям</li><li>Канал {WHERE}, как тебе удобнее</li></ul>
+<p class="safe">{OK}<span><b>7 дней на раздумья.</b> Не подойдёт, верну всё. Позже верну за оставшиеся дни.</span></p>
 <a class="btn main" href="#zayavka" data-f="club">{GO} {AR}</a><small class="sub">{v('Сам не продлевается, карта не привязывается. За 5 дней до конца напишу.','Сейчас платить не надо. Напишу, когда открою. <span data-v="when"></span>')} <a data-link="offer" hidden {X}>Условия и возврат</a></small></article>
 <div class="more"><h3>Нужен мой взгляд?</h3>
 <details id="t-live"><summary><b>Созвон</b><span>{C['live']}<small>60 минут</small></span></summary><div><p>«Я вообще правильно делаю румынку?» Вот и посмотрим.</p><ul><li>Видеозвонок один на один</li><li>Поправляю прямо во время подхода</li><li>Объясняю, что повторить самой</li></ul><a class="btn" href="#zayavka" data-f="live">Записаться на созвон {AR}</a></div></details>
 <details id="t-coach"><summary><b>Ведение</b><span>{C['coach']}<small>4 недели</small></span></summary><div><p>Скидываешь видео и спрашиваешь: «Юль, ну как?» Я отвечаю.</p><ul><li>План под твой график и инвентарь</li><li>Разбор твоих подходов, до двух видео в неделю</li><li>Правки плана раз в неделю</li><li>Чат со мной</li><li>{v('30 дней закрытого канала','30 дней закрытого канала, когда открою')}</li></ul><a class="btn" href="#zayavka" data-f="coach">Хочу с ведением {AR}</a></div></details>
-<p class="back"><b>Не подошло?</b> За канал в первые 7 дней верну всё, позже за оставшиеся дни.</p></div></div>
-<div class="nofit"><h3>Кому канал не подойдёт</h3><ul><li><b>Хочешь, чтобы я проверяла каждый подход.</b> Для этого есть созвон и ведение.</li><li><b>Ищешь похудение к дате.</b> Это не ко мне.</li><li><b>Есть травма, или врач ограничил нагрузку.</b> Сначала спроси врача.</li></ul></div></div></section>
+<p class="back"><b>Передумала?</b> За созвон и ведение верну то, что ещё не провели.</p></div></div>
+<div class="nofit yes"><h3>Тебе сюда, если</h3><ul><li><b>Ходишь в зал, но каждый раз придумываешь, что делать.</b> Здесь неделя уже расписана.</li><li><b>Хочешь заниматься дома.</b> Для начала хватит коврика и резинки.</li><li><b>Начинаешь с нуля.</b> Есть тренировки для первого раза и разборы техники.</li></ul></div>
+<div class="nofit"><h3>Не подойдёт, если</h3><ul><li><b>Хочешь, чтобы я проверяла каждый подход.</b> Для этого есть созвон и ведение.</li><li><b>Ищешь похудение к дате.</b> Это не ко мне.</li><li><b>Есть травма, или врач ограничил нагрузку.</b> Сначала спроси врача.</li></ul></div></div></section>
 
 <section id="kak" class="s"><div class="in"><h2>{v('Как попасть в&nbsp;канал','Как попасть на&nbsp;открытие')}</h2><ol class="steps">
 <li><b>Пишешь мне</b><span>Текст сообщения уже готов.</span></li>
@@ -123,5 +125,5 @@ page=f'''<!DOCTYPE html>
 {js}
 </body></html>
 '''
-VER='9'
+VER='14'
 open('index.html','w').write(page.replace('VER',VER));print(len(page))

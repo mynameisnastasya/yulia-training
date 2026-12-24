@@ -1,4 +1,4 @@
-// Настоящие ролики вместо 3D-модели.
+// Ролики на первом экране.
 // Обычный режим: на каждую сцену свой ролик по кругу, прокрутка их меняет.
 // Если у роликов указаны from и to (доли прокрутки, от 0 до 1), кадры листает сама прокрутка: такие ролики готовит prepare-clips.sh
 const SCENES = [0, .2, .5, .82];
@@ -20,14 +20,21 @@ async function loop(stage, clips, pick) {
   new IntersectionObserver(l => { const v = list[Math.max(0, now)]; l[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }).observe(stage);
   frame(0); return { at: p => p, frame, size() {} };
 }
+// steps: пары [прокрутка, место в ролике] от 0 до 1. Так свет и ракурс совпадают с подписями, а камера нигде не дёргается
+function pace(c, x) {
+  const s = c.steps; if (!s) return x;
+  let i = 0; while (i < s.length - 2 && x > s[i + 1][0]) i++;
+  const [a, u] = s[i], [b, v] = s[i + 1]; return u + (v - u) * Math.min(1, Math.max(0, (x - a) / (b - a)));
+}
 async function scrub(canvas, clips, pick) {
   const ctx = canvas.getContext('2d');
-  let W = 1, H = 1, active = 0, now = 0;
+  let W = 1, H = 1, active = 0, now = 0, drawn = '';
   const list = clips.map(c => ({ ...c, url: pick(c), video: null, busy: false, want: 0 }));
   const paint = () => {
     const v = list[active].video; if (!v || v.readyState < 2) return;
+    const id = [active, v.currentTime, W, H].join(); if (id === drawn) return; drawn = id; // кадр уже на экране, телефон не греем
     const k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
-    ctx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
+    ctx.drawImage(v, (W - w) / 2, W < H ? 0 : (H - h) / 2, w, h); // на вертикальном экране держим верх, чтобы заголовок не закрывал лицо
   };
   const seek = c => {
     const v = c.video; if (!v || c.busy) return;
@@ -39,13 +46,14 @@ async function scrub(canvas, clips, pick) {
     const v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto';
     v.src = URL.createObjectURL(await r.blob());
     await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.load(); });
+    await v.play().then(() => v.pause()).catch(() => {}); // Safari на iPhone не отдаёт кадры, пока ролик не запускали
     v.onseeked = () => { c.busy = false; if (c === list[active]) paint(); seek(c); };
     c.video = v; frame(now);
   };
   function frame(p) {
     now = p; let i = 0; while (i < list.length - 1 && p >= list[i + 1].from) i++;
     active = i; const c = list[i]; if (!c.video) return;
-    c.want = Math.min(1, Math.max(0, (p - c.from) / (c.to - c.from))) * Math.max(0, c.video.duration - .05); seek(c);
+    c.want = pace(c, Math.min(1, Math.max(0, (p - c.from) / (c.to - c.from)))) * Math.max(0, c.video.duration - .05); seek(c);
   }
   await load(list[0]);
   (async () => { for (const c of list.slice(1)) await load(c).catch(console.warn); })();
