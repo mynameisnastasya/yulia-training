@@ -79,6 +79,10 @@ export async function start({ caps }) {
   // тренировки. Компьютер: ряд замирает и снимки раскрываются по очереди. Телефон: стопка на весь экран
   function shots() {
     const row = $('#lessons'), sets = ['home', 'gym'].map(w => $$(`.les[data-w=${w}]`)), mm = gsap.matchMedia();
+    // снимки на весь экран грузим заранее: домашние с первым движением по странице, зальные на подходе к разделу
+    const warm = set => set.forEach(c => c.querySelectorAll('img').forEach(i => { i.loading = 'eager'; }));
+    if (scrollY > 0) warm(sets[0]); else addEventListener('scroll', () => warm(sets[0]), { once: true, passive: true });
+    ScrollTrigger.create({ trigger: '#vnutri', start: 'top bottom', once: true, onEnter: () => warm(sets[1]) });
     mm.add(wide, () => {
       row.classList.add('acc'); again();
       const nth = i => sets.map(s => s[i]).filter(Boolean), txt = i => nth(i).flatMap(e => [...e.querySelectorAll('.lt>*')]), veil = i => nth(i).map(e => e.querySelector('.lt'));
