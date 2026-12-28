@@ -161,6 +161,7 @@
       // Replace the dialog entry so history restoration cannot undo the scroll.
       sheet.close();
       history.replaceState(null,'',url);
+      opener=null;
       linkOwner=false;
       target.focus({preventScroll:true});
       target.scrollIntoView({block:'start'});
@@ -234,9 +235,10 @@
   function closeSheet(){
     if(!sheet.open)return;
     sheet.close();
-    if(opener?.isConnected)opener.focus({preventScroll:true});
     if(linkOwner&&history.state?.yulia)history.back();
     else {
+      if(opener?.isConnected)opener.focus({preventScroll:true});
+      opener=null;
       const current=new URL(location.href);
       current.searchParams.delete('format');
       history.replaceState(null,'',current);
@@ -256,6 +258,14 @@
     if(e.state?.yulia){
       openPanel(e.state.yulia,null,true);
       linkOwner=true;
+    }else if(linkOwner){
+      // Restore the trigger after the browser finishes focusing the URL fragment.
+      const trigger=opener;
+      opener=null;
+      linkOwner=false;
+      requestAnimationFrame(()=>{
+        if(!sheet.open && trigger?.isConnected)trigger.focus({preventScroll:true});
+      });
     }
   });
   const selected=new URLSearchParams(location.search).get('format');
