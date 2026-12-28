@@ -19,7 +19,7 @@ if(mode==='profile'){
  const description='У тебя тоже в сохранёнках куча упражнений на ягодицы, а в зале один вопрос «блин, что сегодня делать?» 😅\n\nДавай разберёмся. Здесь можно посмотреть мою неделю в зале, подобрать тренировки и узнать, как попасть в закрытый канал. Жми «Начать» 🍑';
  const short_description='Тренировки с Юлей 🍑 Закрытый канал, личный план и разборы техники. Начни с бесплатного примера моей недели.';
  const commands=[
-  ['start','В начало 🍑'],['club','Закрытый канал · 990 ₽'],['quiz','Подобрать формат'],['free','Посмотреть тренировки Юли'],['prices','Все форматы и цены'],['help','Вопросы и связь с Юлей']
+  ['start','В начало 🍑'],['access','Мой доступ к каналу'],['club','Закрытый канал · 990 ₽'],['quiz','Подобрать формат'],['free','Посмотреть тренировки Юли'],['prices','Все форматы и цены'],['help','Вопросы и связь с Юлей']
  ].map(([command,description])=>({command,description}));
  await api('setMyDescription',{description});
  await api('setMyShortDescription',{short_description});
@@ -32,7 +32,7 @@ if(mode==='profile'){
 if(mode==='webhook'){
  const secret_token=process.env.YULIA_WEBHOOK_SECRET?.trim();
  if(!secret_token)throw new Error('Set YULIA_WEBHOOK_SECRET in the process environment.');
- await api('setWebhook',{url:'https://yulia-training.marsel01042002.chatgpt.site/telegram',secret_token,max_connections:10,allowed_updates:['message','callback_query']});
+ await api('setWebhook',{url:'https://yulia-training.marsel01042002.chatgpt.site/telegram',secret_token,max_connections:10,allowed_updates:['message','callback_query','chat_join_request']});
 }
 const w=await api('getWebhookInfo');
 console.log({username,webhookConfigured:!!w.url,pending:w.pending_update_count,problem:!!w.last_error_message,lastError:w.last_error_date});

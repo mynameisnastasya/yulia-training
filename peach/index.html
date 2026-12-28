@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffdfeb">
+  <meta name="theme-color" content="#09090e">
   <title>Тренировки с Юлей | Силовые на ягодицы дома и в зале</title>
-  <meta name="description" content="Выбери готовые тренировки в Telegram за 990 ₽ в месяц, разовое онлайн-занятие, личный план или ведение с Юлей. Посмотри пример недели и бесплатные разборы техники.">
+  <meta name="description" content="Смотри три тренировки Юли бесплатно. В закрытом Telegram-канале — готовые силовые с акцентом на ягодицы за 990 ₽ в месяц. Есть личный план и ведение.">
   <link rel="canonical" href="https://mynameisnastasya.github.io/yulia-training/peach/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
@@ -14,12 +14,12 @@
   <meta property="og:url" content="https://mynameisnastasya.github.io/yulia-training/peach/">
   <meta property="og:image" content="https://mynameisnastasya.github.io/yulia-training/peach/assets/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="assets/peach.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/sofia-sans-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/onest-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/yulia.jpg" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="style.css">
-  <script src="site.js?v=2" defer></script>
+  <link rel="preload" href="assets/coach.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="site.js?v=4" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">К основному содержанию</a>
@@ -34,12 +34,16 @@
   <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></symbol>
   <symbol id="love" viewBox="0 0 24 24"><path d="M12 21C7 17 2 14 2 9a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 5-5 8-10 12Z"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.8A1.3 1.3 0 0 1 9 3.7l11.2 7.2a1.3 1.3 0 0 1 0 2.2L9 20.3a1.3 1.3 0 0 1-2-1.1Z" stroke="none" fill="currentColor"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5m-13 0h13v13"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 0 2.8 9.1L24 12l-9.2 2.9L12 24l-2.8-9.1L0 12l9.2-2.9Z"/></symbol>
 </svg>
 <header class="mast">
  <div class="bound mastrow">
-   <a class="wordmark" href="#top" aria-label="Yulia, в начало"><img width="46" height="44" src="assets/peach.svg" alt=""><span>YULIA</span></a>
+   <a class="wordmark" href="#top" aria-label="Yulia, в начало"><img width="46" height="44" src="assets/mark.svg" alt=""><span>YULIA</span></a>
    <nav id="navigation" aria-label="Навигация">
-    <a href="#club">Закрытый канал</a><a href="#prices">Форматы и цены</a><a href="#about">Обо мне</a><a href="#faq">Вопросы</a>
+    <a href="#club">Тренировки</a><a href="#prices">Форматы и цены</a><a href="#about">Обо мне</a><a href="#faq">Вопросы</a>
    </nav>
    <a class="btn headbtn" href="https://ig.me/m/pshlnht" data-order="help"><svg class="ico" aria-hidden="true"><use href="#bubble"/></svg>Написать Юле</a>
    <button type="button" id="menu" aria-expanded="false" aria-controls="navigation" aria-label="Открыть меню"><span></span><span></span></button>
@@ -47,83 +51,96 @@
 </header>
 <main id="main">
  <section class="hero" aria-labelledby="headline">
-  <div class="scene" role="group" aria-label="Фото Юли из зала" aria-roledescription="Карусель">
+  <div class="scene" role="group" aria-label="Юля на тренировке" aria-roledescription="Карусель">
    <div class="photos">
-    <img src="assets/yulia.jpg" fetchpriority="high" width="960" height="1276" alt="Юля в зале у беговых дорожек" class="active">
-    <img src="assets/selfie.jpg" width="606" height="800" fetchpriority="low" alt="Юля у зеркала перед тренировкой" aria-hidden="true">
-    <img src="assets/split.jpg" width="960" height="1280" fetchpriority="low" alt="Юля делает болгарские выпады с гантелями" aria-hidden="true">
+    <img src="assets/coach.webp" fetchpriority="high" width="720" height="1280" alt="Юля на тренировке в зале с фиолетовой подсветкой" class="active">
+    <img src="assets/neon.webp" width="720" height="1280" fetchpriority="low" alt="Юля в сером худи у зеркала в зале" aria-hidden="true">
+    <img src="assets/mirror.webp" width="720" height="1280" fetchpriority="low" alt="Юля отдыхает между подходами у зеркала" aria-hidden="true">
    </div>
-   <img src="assets/heart.svg" class="doodle" alt="">
    <div class="photobar">
-    <a href="https://www.instagram.com/pshlnht/" class="handle" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#insta"/></svg>@pshlnht</a>
     <div class="carousel-controls">
-      <button type="button" aria-label="Предыдущее фото"><svg class="ico mirror"><use href="#chevron"/></svg></button>
-      <div class="pips" aria-hidden="true"><i class="current"></i><i></i><i></i></div>
-      <button type="button" aria-label="Следующее фото"><svg class="ico" aria-hidden="true"><use href="#chevron"/></svg></button>
+     <button type="button" aria-label="Предыдущее фото"><svg class="ico mirror" aria-hidden="true"><use href="#chevron"/></svg></button>
+     <div class="pips" aria-hidden="true"><i class="current"></i><i></i><i></i></div>
+     <button type="button" aria-label="Следующее фото"><svg class="ico" aria-hidden="true"><use href="#chevron"/></svg></button>
     </div>
     <span class="sr" id="caption" aria-live="polite"></span>
    </div>
-   <div class="rip"></div>
   </div>
   <div class="bound hero-wrap">
    <div class="intro">
-     <div class="tag"><svg class="ico" aria-hidden="true"><use href="#bar"/></svg>Онлайн-тренировки</div>
-     <h1 id="headline"><span>Качаем <img class="fruit" src="assets/peach.svg" alt=""></span><span>ягодицы</span><em>с Юлей</em></h1>
-     <p>Силовые для дома и зала. Готовые тренировки в&nbsp;Telegram за <strong>990&nbsp;₽ в месяц</strong> или&nbsp;личная работа со&nbsp;мной.</p>
+     <div class="tag"><svg class="ico" aria-hidden="true"><use href="#bar"/></svg>Силовые дома и в зале</div>
+     <h1 id="headline"><span>Качаем</span> <span>ягодицы</span> <em>с Юлей<svg viewBox="0 0 218 23" fill="none" aria-hidden="true"><path d="M4 18Q76 1 214 7Q125 8 54 19" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></em></h1>
+     <p>Готовые тренировки в&nbsp;закрытом Telegram-канале. Открываешь план на&nbsp;день и&nbsp;тренишь, когда тебе удобно.</p>
      <div class="buttons">
-      <a class="btn black" href="https://t.me/YuliaPeachBot?start=club" data-order="club"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Хочу в канал</a>
-      <a class="btn outline" href="#prices" data-quiz>Помоги выбрать</a>
+      <a class="btn black" href="https://t.me/YuliaPeachBot?start=club" data-order="club"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Хочу в канал за 990 ₽</a>
+      <a class="btn ghost" aria-label="Смотреть пример тренировки, видео" href="#club"><span class="play-circle"><svg class="ico" aria-hidden="true"><use href="#play"/></svg></span><span><span class="watch-long">Смотреть пример</span><span class="watch-short">Видео</span></span></a>
      </div>
+     <small class="note">На месяц · Без автосписаний</small>
    </div>
   </div>
  </section>
  <section id="club" class="section week">
-  <div class="bound weekgrid">
-   <div class="week-intro">
-    <span class="tag"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Закрытый канал в Telegram</span>
-    <h2>А что сегодня <br><span class="accent">тренить?</span></h2>
-    <p>В сохранёнках куча упражнений на ягодицы, а&nbsp;в&nbsp;зале стоишь и думаешь, с&nbsp;чего начать? Я&nbsp;собрала их в&nbsp;готовые тренировки. Открываешь план на день и&nbsp;идёшь по&nbsp;порядку.</p>
-    <p>Вот неделя из моего открытого канала. Выбери день и&nbsp;загляни в&nbsp;разбор техники.</p>
-   </div>
-   <div class="week-demo">
-    <div class="print">
-     <img loading="lazy" src="assets/training.jpg" alt="Юля в зале во время тренировки" width="960" height="1280">
-     <span>вторник</span>
+  <div class="bound">
+   <div class="weekgrid">
+    <div class="week-intro">
+     <span class="tag"><svg class="ico" aria-hidden="true"><use href="#play"/></svg>Попробуй бесплатно</span>
+     <h2>А что сегодня <span class="accent">тренить?</span></h2>
+     <p>В сохранёнках 48 упражнений на ягодицы. В&nbsp;голове, когда дошла до зала, — ни&nbsp;одного. Знакомо?</p>
+     <p>Держи <a class="link" href="https://t.me/pshlnht/22" target="_blank" rel="noopener">мою неделю в зале</a> из открытого канала. Выбери день и нажми на упражнение, чтобы посмотреть его в&nbsp;видео.</p>
     </div>
-    <div class="phone" role="group" aria-label="Пример тренировочной недели в зале">
-     <div class="speaker"></div>
-     <div class="chat-top">
-       <img src="assets/hello.jpg" loading="lazy" alt="" width="43" height="43">
-       <div><strong>Юля · Тренировки</strong><small>Пример недели в зале</small></div>
+    <div class="week-demo">
+     <div class="player">
+      <video id="workout-film" playsinline muted preload="none" poster="assets/tue.webp" aria-label="Вторник. Юля показывает упражнения без звука" aria-describedby="workout-caption"></video>
+      <button type="button" class="start-film" aria-label="Смотреть тренировку во вторник, 00:36"><span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></span><b>00:36</b></button>
+      <a class="no-film" href="https://t.me/pshlnht/34" target="_blank" rel="noopener" hidden>Открыть видео в Telegram</a>
+      <p id="workout-caption" class="sr">Без звука. Названия движений по порядку указаны в списке упражнений.</p>
      </div>
-     <div class="day-choices" role="group" aria-label="Выбери день">
-       <button type="button" aria-pressed="true" aria-label="Вт, вторник">Вт</button>
-       <button type="button" aria-pressed="false" aria-label="Чт, четверг">Чт</button>
-       <button type="button" aria-pressed="false" aria-label="Сб, суббота">Сб</button>
-     </div>
-     <div class="workout" aria-live="polite" aria-atomic="true">
-      <article>
-       <h3>Вторник</h3>
-       <ul><li>Болгарские выпады</li><li>Отведения</li><li>Румынская тяга на одной ноге</li><li>Тяга верхнего или среднего блока</li></ul>
+     <div class="program">
+      <div class="day-choices" role="group" aria-label="День недели">
+       <button type="button" aria-pressed="true" aria-label="Вт, вторник">Вторник</button>
+       <button type="button" aria-pressed="false" aria-label="Чт, четверг">Четверг</button>
+       <button type="button" aria-pressed="false" aria-label="Сб, суббота">Суббота</button>
+      </div>
+      <div class="workout">
+      <article data-video="tue" data-post="34">
+       <h3 class="sr">Вторник</h3>
+       <ol>
+        <li><button type="button" data-start="0" aria-label="01 Болгарские выпады, показать в видео"><span class="index">01</span> <span>Болгарские выпады</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="1.88" aria-label="02 Отведения, показать в видео"><span class="index">02</span> <span>Отведения</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="10.7" aria-label="03 Тяга верхнего блока, показать в видео"><span class="index">03</span> <span>Тяга верхнего блока</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="18.8" aria-label="04 Тяга среднего блока, показать в видео"><span class="index">04</span> <span>Тяга среднего блока</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="24.38" aria-label="05 Румынская тяга на одной ноге, показать в видео"><span class="index">05</span> <span>Румынская тяга на одной ноге</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+       </ol>
        <a class="lesson" href="https://t.me/pshlnht/4" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Как делать выпады</a>
       </article>
-      <article hidden>
-       <h3>Четверг</h3>
-       <ul><li>Ягодичный мост</li><li>Жим ногами</li><li>Жим лёжа</li><li>Растяжка</li></ul>
-       <a class="lesson" href="https://t.me/pshlnht/5" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Как делать мост</a>
+      <article data-video="thu" data-post="44" hidden>
+       <h3 class="sr">Четверг</h3>
+       <ol>
+        <li><button type="button" data-start="0" aria-label="01 Ягодичный мост, показать в видео"><span class="index">01</span> <span>Ягодичный мост</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="6.57" aria-label="02 Жим лёжа, показать в видео"><span class="index">02</span> <span>Жим лёжа</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="11.7" aria-label="03 Жим ногами, показать в видео"><span class="index">03</span> <span>Жим ногами</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="12.93" aria-label="04 Танцы. Это по желанию, показать в видео"><span class="index">04</span> <span>Танцы. Это по желанию</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+       </ol>
+       <a class="lesson" href="https://t.me/pshlnht/5" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Как делать ягодичный мост</a>
       </article>
-      <article hidden>
-       <h3>Суббота</h3>
-       <ul><li>Присед</li><li>Румынская тяга</li><li>Разведения</li><li>Сведения</li><li>Подтягивания в гравитроне</li></ul>
-       <a class="lesson" href="https://t.me/pshlnht/10" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Как делать тягу</a>
+      <article data-video="sat" data-post="52" hidden>
+       <h3 class="sr">Суббота</h3>
+       <ol>
+        <li><button type="button" data-start="0" aria-label="01 Приседания, показать в видео"><span class="index">01</span> <span>Приседания</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="10" aria-label="02 Разведения и сведения, показать в видео"><span class="index">02</span> <span>Разведения и сведения</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="14.78" aria-label="03 Подтягивания в гравитроне, показать в видео"><span class="index">03</span> <span>Подтягивания в гравитроне</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="21.7" aria-label="04 Румынская тяга, показать в видео"><span class="index">04</span> <span>Румынская тяга</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+        <li><button type="button" data-start="27.43" aria-label="05 И опять танцы, показать в видео"><span class="index">05</span> <span>И опять танцы</span><svg class="ico" aria-hidden="true"><use href="#play"/></svg></button></li>
+       </ol>
+       <a class="lesson" href="https://t.me/pshlnht/10" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Как делать румынскую тягу</a>
       </article>
+      </div>
      </div>
-     <a class="source" href="https://t.me/pshlnht/22" target="_blank" rel="noopener">Вся неделя в Telegram</a>
     </div>
-   </div>
-   <div class="week-buy">
-    <a class="btn black" href="https://t.me/YuliaPeachBot?start=club" data-order="club">Хочу в канал · 990 ₽ в месяц</a>
-    <span>Тренируешься сама. Если хочешь, чтобы я проверяла технику, <a class="link" href="#prices">посмотри личные форматы</a>.</span>
+    <div class="week-buy">
+     <p>В закрытом канале я собрала готовые тренировки с акцентом на ягодицы. Выбираешь одну и идёшь по порядку.</p>
+     <a class="btn black" href="https://t.me/YuliaPeachBot?start=club" data-order="club"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>В канал за 990 ₽ в месяц</a>
+    </div>
    </div>
   </div>
  </section>
@@ -132,16 +149,16 @@
    <div class="section-top">
     <div>
      <div class="tag">Форматы и цены</div>
-     <h2>Как будем заниматься?</h2>
+     <h2>Как будем тренить?</h2>
     </div>
-    <a class="btn quizbtn" data-quiz href="https://t.me/YuliaPeachBot?start=quiz">Помоги выбрать · 3 вопроса</a>
+    <a class="btn quizbtn" data-quiz href="https://t.me/YuliaPeachBot?start=quiz"><svg class="ico" aria-hidden="true"><use href="#spark"/></svg>Подобрать за 3 вопроса</a>
    </div>
    <div class="offers">
     <article class="offer featured" id="channel">
      <svg class="ico" aria-hidden="true"><use href="#plane"/></svg>
      <h3>Закрытый канал</h3>
      <p>Хочу открыть тренировку и&nbsp;заниматься сама.</p>
-     <ul><li>Готовые тренировки с&nbsp;акцентом на ягодицы</li><li>Доступ в Telegram</li><li>Занимаешься в своём темпе</li></ul>
+     <ul><li>Готовые тренировки с&nbsp;акцентом на ягодицы</li><li>Доступ в Telegram</li><li>Месяц без автосписаний</li></ul>
      <div class="price"><strong>990&nbsp;₽</strong> / месяц</div>
      <a class="btn black" data-order="club" href="https://t.me/YuliaPeachBot?start=club">Хочу в канал</a>
     </article>
@@ -170,25 +187,26 @@
      <a class="btn" data-order="coach" href="https://t.me/YuliaPeachBot?start=coach">Тренить с Юлей</a>
     </article>
    </div>
-   <p class="rates-note">Заявка бесплатная. Сначала обсудим детали в переписке, потом договоримся об оплате.</p>
+   <p class="rates-note">Сейчас записаться можно через меня. Обсудим детали и оплату в переписке.</p>
   </div>
  </section>
  <section class="section about" id="about">
   <div class="bound about-wrap">
+
    <div class="album">
-    <img loading="lazy" src="assets/hello.jpg" alt="Юля дома, в шутку показывает бицепсы" width="664" height="800">
-    <figure class="snap">
-     <img loading="lazy" src="assets/mirror.jpg" alt="Селфи Юли в зеркале спортзала" width="476" height="800">
-     <figcaption>на трене</figcaption>
-    </figure>
+    <img fetchpriority="low" src="assets/hello.jpg" alt="Юля в шутку показывает бицепсы" width="664" height="800">
+    <a class="chat-note" href="https://t.me/pshlnht/64" target="_blank" rel="noopener">
+     <span><img src="assets/gym.jpg" alt="" width="44" height="44"></span>
+     <span><b>Юля <svg class="ico" aria-hidden="true"><use href="#plane"/></svg></b>Поставила залу 8 из 10. Минус два балла за&nbsp;то, что нет тренажёра для&nbsp;ягодичного мостика 🥲</span>
+    </a>
    </div>
    <div class="story">
     <a class="handle" href="https://www.instagram.com/pshlnht/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#insta"/></svg>@pshlnht</a>
     <h2>Привет, я <em>Юля!</em></h2>
-    <p>Люблю силовые и ягодичный мост. А ещё у&nbsp;меня бывают дни, когда я уже молодец, потому&nbsp;что просто дошла до зала.</p>
-    <p>Когда я начинала, полгода ходила в зал и делала понемногу всё подряд. В Telegram оставила <a href="https://t.me/pshlnht/517" class="link" target="_blank" rel="noopener">свои фото за два года</a>. Там хорошо видно, сколько времени у&nbsp;меня ушло на изменения.</p>
-    <p>А у тебя сколько дней на этой неделе есть на тренировки? Вот с этого я и предлагаю начать.</p>
-    <a class="btn black" data-order="help" href="https://ig.me/m/pshlnht"><svg class="ico" aria-hidden="true"><use href="#bubble"/></svg>Обсудить мои тренировки</a>
+    <p>Как-то нашла старый видос с моей трени. Минут 15 его пересматривала. Так и не поняла, какое упражнение я там делаю, ахах.</p>
+    <p>Первые полгода я делала в зале всё подряд. Потом разобралась, как выстроить тренировки и питание. <a href="https://t.me/pshlnht/517" class="link" target="_blank" rel="noopener">Вот мой прогресс за два года</a>.</p>
+    <p>Теперь я помогаю девчонкам разобраться, что делать в зале и дома. Сколько раз на этой неделе ты реально успеешь потренить? С&nbsp;этого и начнём.</p>
+    <a class="btn outline" data-order="help" href="https://ig.me/m/pshlnht"><svg class="ico" aria-hidden="true"><use href="#bubble"/></svg>Написать Юле</a>
    </div>
   </div>
  </section>
@@ -202,7 +220,7 @@
    </div>
    <div class="questions">
     <details><summary>Я вообще никогда не занималась. Мне подойдёт?</summary>
-     <p>Если пока непонятно, как делать движения, я бы начала с одного <a class="link" data-order="live" href="https://t.me/YuliaPeachBot?start=live">занятия по видео</a>. Покажешь, что получается, я подскажу, что поправить, и мы решим, что потом повторять самой. Если уже уверена в технике, можно начать с канала.</p>
+     <p>В зал никто не приходит профессионалом. Если ты пока путаешься в движениях, я бы начала с одного <a class="link" data-order="live" href="https://t.me/YuliaPeachBot?start=live">занятия по видео</a>. Покажешь, что получается, я подскажу, что поправить, и мы решим, что потом повторять самой. Если уже уверена в технике, можно начать с канала.</p>
     </details>
     <details><summary>У меня дома только коврик. Этого хватит?</summary>
      <p>Для части упражнений достаточно коврика и свободного места. Для других пригодятся резинка, гантели или устойчивая опора. Напиши, что у тебя есть, и до оплаты уточним, подойдёт ли канал. Личный план я составлю под твой инвентарь.</p>
@@ -220,18 +238,18 @@
      <p>У всех свой темп. Многое зависит от того, как ты тренируешься, восстанавливаешься и с чего начинаешь. Сначала обрати внимание, стало ли легче держать технику и делать привычные подходы. Обещать изменения за конкретное число дней я не буду.</p>
     </details>
     <details><summary>Как оплатить и получить доступ?</summary>
-     <p>Выбери формат и отправь мне готовое сообщение в Instagram. Если удобнее начать в Telegram, бот поможет с заявкой и покажет, куда её отправить. Я отвечу лично, уточню детали и способ оплаты. Для закрытого канала после оплаты пришлю приглашение, для личной работы вместе выберем дату старта.</p>
+     <p id="payment-info">Выбери формат и отправь мне готовое сообщение в Instagram. Если удобнее начать в Telegram, бот поможет с заявкой и покажет, куда её отправить. Я отвечу лично, уточню детали и способ оплаты. Для закрытого канала после оплаты пришлю приглашение, для личной работы вместе выберем дату старта.</p>
     </details>
    </div>
   </div>
  </section>
  <section class="finale">
   <div class="bound">
-   <img src="assets/peach.svg" width="100" height="96" alt="" loading="lazy">
-   <h2>Ну что, треним?</h2>
+   <svg class="ico" aria-hidden="true"><use href="#bar"/></svg>
+   <h2>Ну что, <em>треним?</em></h2>
    <p>Начни с готовых тренировок или за три вопроса подбери свой формат.</p>
    <div class="buttons">
-    <a class="btn black" href="https://t.me/YuliaPeachBot?start=club" data-order="club"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Хочу в канал</a>
+    <a class="btn black" href="https://t.me/YuliaPeachBot?start=club" data-order="club"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Хочу в канал за 990 ₽</a>
     <a class="btn outline" data-quiz href="#prices">Помоги выбрать</a>
    </div>
   </div>
@@ -239,7 +257,7 @@
 </main>
 <footer>
  <div class="bound foot">
-  <a class="wordmark" href="#top" aria-label="Yulia, в начало"><img width="46" height="44" src="assets/peach.svg" alt=""><span>YULIA</span></a>
+  <a class="wordmark" href="#top" aria-label="Yulia, в начало"><img width="46" height="44" src="assets/mark.svg" alt=""><span>YULIA</span></a>
   <a class="handle" href="https://t.me/pshlnht" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#plane"/></svg>Telegram</a>
   <a class="handle" href="https://www.instagram.com/pshlnht/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#insta"/></svg>Instagram</a>
   <a class="link" href="https://t.me/YuliaPeachBot?start=site" target="_blank" rel="noopener">Бот Юли</a>

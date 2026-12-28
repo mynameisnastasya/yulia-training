@@ -1,0 +1,61 @@
+body{min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse 55% 65% at 23% 46%,#30196566,transparent),var(--paper);font-size:1rem}
+header,main,footer{width:min(1010px,90%);margin:auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted)}
+header{padding:26px 0;margin-block:0 auto;border-bottom:1px solid var(--line)}
+.wordmark{color:var(--ink)}
+.back-home,footer a{padding:9px 0}
+.back-home{font-weight:560}
+main{display:grid;grid-template-columns:minmax(240px,330px) minmax(380px,540px);align-items:center;gap:6vw;justify-content:space-between;margin-block:54px}
+aside{padding-left:6px}
+.poster{position:relative;width:min(100%,300px)}
+.poster img{border-radius:24px;width:100%;height:auto;aspect-ratio:1/1.05;object-fit:cover;object-position:50% 22%}
+.poster span{position:absolute;bottom:0;right:-8px;transform:rotate(-7deg);font:675 4rem/1 Caveat,cursive;letter-spacing:-.065em;text-shadow:0 3px 8px #130630}
+h1{font-size:clamp(2.1rem,4vw,3.25rem);margin:27px 0 9px;line-height:1;letter-spacing:-.02em}
+.summary strong{display:block;font-weight:620;font-size:1.52rem;margin:18px auto 3px;color:#c5a1ff}
+.panel{border-radius:26px;border:1px solid var(--line);background:#16151e;padding:clamp(24px,3.3vw,42px);box-shadow:0 18px 64px #0004}
+#steps{padding:0;margin:0 0 28px;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;color:#b9b6c4}
+#steps li{font-weight:530;font-size:.9rem;border-top:3px solid #ffffff20;padding-top:9px}
+#steps li.done,#steps li[aria-current=step]{border-color:#9456ff;color:white}
+h2{font:790 clamp(2rem,3.3vw,2.65rem)/1.03 Sofia,Arial,sans-serif;letter-spacing:-.02em;text-transform:none;outline:none}
+p{color:var(--muted);text-wrap:pretty}
+#stage>*{margin-top:16px}
+#stage p+p{margin-top:10px}
+#stage strong,#stage b{color:white;font-weight:620}
+#stage small{display:block;font-size:.92rem;color:var(--muted)}
+.code{font-size:1.17em;color:#cdb2ff;font-weight:660;letter-spacing:.055em}
+#stage .btn,#options .btn{width:100%;font-size:1.03rem;min-height:56px;margin-top:24px}
+#options{display:grid;gap:5px}
+#options button.link,#options a.link{min-height:44px;padding-top:5px;width:fit-content;justify-self:center;font-size:.965rem}
+#options a.link{display:flex;align-items:center}
+#options:not(:empty){margin-top:9px}
+#stage .identity{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 14px;border-bottom:1px solid var(--line);padding:10px 0 14px}
+.identity b{color:white}
+.identity button{min-height:40px}
+label{display:block}
+label[for="mail"]{margin:14px 0 8px}
+input[type=email]{font:inherit;width:100%;padding:13px 14px;border:1px solid #ffffff64;border-radius:12px;color:var(--ink);background:#090910}
+.agree{display:flex;gap:12px;margin:19px 0 0;align-items:start;cursor:pointer;font-size:.97rem}
+.agree input{margin:2px 0 0;width:20px;height:20px;flex:none;accent-color:#8b4ef6;cursor:pointer}
+#documents{display:flex;gap:10px 16px;flex-wrap:wrap;font-size:.875rem}
+#documents:not(:empty){border-top:1px solid var(--line);margin-top:17px;padding-top:16px}
+#payment-form{margin-top:16px;min-height:148px}
+#error{margin-top:16px;color:#ffd2bd;background:#332029;padding:15px;border-radius:13px}
+footer{margin-block:auto 0;border-top:1px solid var(--line);padding:18px 0 25px;font-size:.96rem}
+@media(max-width:760px){
+ body{background:radial-gradient(ellipse at 20% 4%,#3b187d6b,transparent 51%),var(--paper)}
+ header,main,footer{width:min(92%,530px)}
+ header{padding:12px 0;font-size:.92rem}
+ main{display:block;margin:24px auto 35px}
+ aside{display:grid;grid-template-columns:26% auto;gap:17px;padding:0;margin:0 0 24px;align-items:center}
+ .poster span{display:none}
+ .poster img{aspect-ratio:3/4;border-radius:15px;object-position:50% 15%}
+ h1{margin:0 0 5px;font-size:clamp(1.56rem,6.85vw,2.2rem)}
+ .summary p{font-size:.9rem;line-height:1.28}
+ .summary strong{margin:9px 0 1px;font-size:1.17rem}
+ .panel{padding:24px 19px 18px;border-radius:21px}
+ .panel:has(#payment-form:not([hidden])){padding-inline:10px}
+ #steps{margin-bottom:23px}
+ #stage .btn{padding-inline:13px}
+ footer{font-size:.93rem;flex-direction:column;gap:4px}
+}
+@media(max-width:380px){.panel{padding-inline:15px}.panel:has(#payment-form:not([hidden])){padding-inline:4px}#steps li{font-size:.85rem}}

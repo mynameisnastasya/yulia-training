@@ -1,4 +1,4 @@
-// Stateless bot. Only public Telegram file IDs of our own cards are cached.
+// Only public Telegram file IDs are cached in memory. Club state is stored separately.
 const fileIds=new Map();
 async function telegram(key,method,params){
  const form=params instanceof FormData;
@@ -42,7 +42,7 @@ async function deliver(key,card,chat,edit){
   throw e;
  }
 }
-export async function handleWebhook(request,env,ctx){
+export async function handleWebhook(request,env,ctx,club=null){
  const token=env.YULIA_BOT_KEY,secret=env.YULIA_WEBHOOK_SECRET;
  const given=request.headers.get('x-telegram-bot-api-secret-token')||'';
  if(!secret||!token)return new Response(null,{status:503});
@@ -54,6 +54,13 @@ export async function handleWebhook(request,env,ctx){
  let update;
  try{update=await request.json()}catch{return new Response(null,{status:400})}
  if(!Number.isSafeInteger(update?.update_id))return ok();
+ if(club){
+  try{if(await club.clubUpdate(env,update))return ok();}
+  catch(error){
+   if(error.remoteStatus===403)return ok();
+   return new Response(null,{status:503});
+  }
+ }
  const cb=update.callback_query, msg=cb?cb.message:update.message;
  const actor=cb?cb.from:msg?.from;
  if(!actor||actor.is_bot||msg?.chat?.type!=='private'||actor.id!==msg.chat.id)return ok();
@@ -64,6 +71,7 @@ export async function handleWebhook(request,env,ctx){
  }
  const route=cb?(typeof cb.data==='string'?cb.data:'home'):messageRoute(msg.text);
  const card=screen(route);
+ if(club)club.adaptCard(env,route,card);
  const edit=cb&&msg.photo?.length?msg.message_id:0;
  try{await deliver(token,card,msg.chat.id,edit)}
  catch(e){
